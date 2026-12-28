@@ -8,6 +8,8 @@ StoryLeaf is an offline, tablet-first illustrated reading companion, with a quie
 
 ![Paper curl](test/goldens/reader-curl.png)
 
+![Reading progress at 120/300 (synthetic demo)](test/goldens/demo-goal-before.png)
+
 ## Stage A and the Speech Lab
 
 This is **Stage A**, a functional local reader and parent workflow. Automated speech measurement and real voice verification await independently tested Speech Lab adapters. The ordinary build never produces simulated evidence. The separately launched demo is marked **synthetic**, stores its own SQLite database and keychain namespace, and demonstrates the same evidence processing with scripted inputs. It does not measure a child's reading.
@@ -54,3 +56,7 @@ Create a local synthetic nickname and PIN; open parent area, assign a goal of 30
 [Architecture](docs/ARCHITECTURE.md) · [Adapter integration](docs/INTEGRATION.md) · [Visual study](docs/READER-DESIGN.md) · [Acceptance](docs/ACCEPTANCE.md) · [IDD](.idd/intent/INDEX.md) · [Sources and licenses](assets/books/SOURCES.md).
 
 The original requirements are preserved in [StoryLeaf-App-Spec-v2.0.md](docs/StoryLeaf-App-Spec-v2.0.md). Product truth lives in the IDD intent owners.
+
+Android APKs are retained separately in the verification workflow artifact. iOS simulator builds do not imply iPhone provisioning or signed device installation.
+
+[9-second UI demonstration](docs/storyleaf-demo.mp4) (actual headless Flutter curl frames and separate synthetic plan states; no audio). Reproduce the curl capture with `tools/render_demo.sh`.

@@ -5,3 +5,5 @@
 - Literata variable font, official Google Fonts repository https://github.com/google/fonts/tree/main/ofl/literata, SIL OFL in ../fonts/LITERATA-OFL.txt; font supports Cyrillic and Latin. Noto Serif was evaluated as a fallback and is not bundled.
 - Noto Sans UI font from distro fonts-noto-core, SIL OFL in ../fonts/NOTO-LICENSE.txt.
 - paper_curl 0.1.0, MIT, https://pub.dev/packages/paper_curl, licence in ../licenses/paper_curl.txt.
+
+- Tom Sawyer child-friendly watercolor cover: original AI-generated artwork for StoryLeaf's Hosted FigVam design (28 Dec 2026), asset f398d9a5-3472-44c0-bdb8-e0fbe940883e; exported 341×512 PNG is in ../art/tom-sawyer.png. No copied publisher or competitor artwork. Title typesetting is App-native.

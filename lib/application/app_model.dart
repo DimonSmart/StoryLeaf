@@ -42,6 +42,7 @@ class StoryModel extends ChangeNotifier {
   final Map<String, Set<String>> measured = {}, measuredErrors = {};
   DailyPlan? current;
   List<DailyPlan> history = [];
+  List<Map<String, Object?>> sessionHistory = [];
   ReadingSessionController? session;
   StoryModel({
     required this.store,
@@ -90,7 +91,34 @@ class StoryModel extends ChangeNotifier {
         );
       }
       current = await store.currentPlan(p.id, today);
+      final goal = current;
+      if (goal != null && goal.status == PlanStatus.active && policy != null) {
+        final selected = books
+            .where((book) => book.id == goal.edition)
+            .firstOrNull;
+        if (selected != null &&
+            policy!.evaluate(
+                  CompletionInput(
+                    selected,
+                    goal.range,
+                    coverage(selected, day: today),
+                    voiceRequired: p.voiceRequired,
+                    available: true,
+                  ),
+                ) ==
+                CompletionDecision.reached) {
+          current = goal.change(
+            status: PlanStatus.completed,
+            kind: p.voiceRequired
+                ? CompletionKind.automatic
+                : CompletionKind.textOnly,
+            completed: clock.now().toUtc(),
+          );
+          await store.updatePlan(current!);
+        }
+      }
       history = await store.plans(p.id);
+      sessionHistory = await store.sessions(p.id);
     }
     notifyListeners();
   }
@@ -108,6 +136,20 @@ class StoryModel extends ChangeNotifier {
       .map((e) => '${e.day.date}:${e.word}')
       .toSet()
       .length;
+  CompletionDecision planDecision(BookEdition book, DailyPlan plan) {
+    if (plan.status == PlanStatus.completed) return CompletionDecision.reached;
+    return policy?.evaluate(
+          CompletionInput(
+            book,
+            plan.range,
+            coverage(book, day: plan.date),
+            voiceRequired: profile?.voiceRequired ?? false,
+            available: true,
+          ),
+        ) ??
+        CompletionDecision.unavailable;
+  }
+
   DailyPlan? planFor(BookEdition b) =>
       current?.edition == b.id && current?.date == today ? current : null;
   Future<void> createProfile(String name, String code) async {
@@ -143,6 +185,7 @@ class StoryModel extends ChangeNotifier {
       await store.set('palette', palette);
     }
     if (font != null) {
+      readerLayouts.clear();
       fontSize = font;
       await store.set('fontSize', font.toString());
     }
@@ -241,15 +284,35 @@ class StoryModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  EnrollmentProgress? enrollmentProgress;
+  String? enrollmentError;
+  bool enrolling = false;
   Future<void> enrollDemo() async {
     if (!parent || !demo || profile == null || !profile!.voiceRequired) return;
-    final e = await enrollment.open(AudioConfig('demo-enrollment', 1));
-    await templates.save(profile!.id, await e.finish());
+    if (enrolling) return;
+    enrolling = true;
+    enrollmentError = null;
     notifyListeners();
+    try {
+      final e = await enrollment.open(AudioConfig('demo-enrollment', 1));
+      await for (final progress in e.updates) {
+        enrollmentProgress = progress;
+        notifyListeners();
+      }
+      await templates.save(profile!.id, await e.finish());
+    } catch (_) {
+      enrollmentError = t(
+        'Enrollment was not saved',
+        'Регистрация не сохранена',
+      );
+    } finally {
+      enrolling = false;
+      notifyListeners();
+    }
   }
 
-  Future<void> reset() async {
-    if (!parent) return;
+  Future<void> reset({bool confirmedLostPin = false}) async {
+    if (!parent && !confirmedLostPin) return;
     await session?.cancel();
     if (profile != null) await templates.delete(profile!.id);
     await store.erase();
@@ -258,6 +321,7 @@ class StoryModel extends ChangeNotifier {
     latestBook = null;
     current = null;
     history = [];
+    sessionHistory = [];
     bookmarks.clear();
     evidence.clear();
     measured.clear();
@@ -268,8 +332,9 @@ class StoryModel extends ChangeNotifier {
   Future<void> startReading(BookEdition b, WordRange visible) async {
     if (profile == null) return;
     if (!(await recognizer.checkAvailability(b.language)).ready ||
-        !(await aligner.checkAvailability(b.language)).ready)
+        !(await aligner.checkAvailability(b.language)).ready) {
       return;
+    }
     await session?.cancel();
     session = ReadingSessionController(
       store: store,

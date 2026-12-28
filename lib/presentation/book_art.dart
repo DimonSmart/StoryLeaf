@@ -12,6 +12,7 @@ class BookCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final russian = book.language == BookLanguage.ru;
+    if (!russian) return _TomCover(book);
     return AspectRatio(
       aspectRatio: .71,
       child: DecoratedBox(
@@ -119,6 +120,125 @@ class BookCover extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Original generated illustration, chosen in the editable Hosted design. Title
+/// is vector text above the image, so it remains legible at thumbnail sizes.
+class _TomCover extends StatelessWidget {
+  final BookEdition book;
+  const _TomCover(this.book);
+  @override
+  Widget build(BuildContext context) => AspectRatio(
+    aspectRatio: .71,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(9),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black26,
+            offset: Offset(3, 8),
+            blurRadius: 13,
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(9),
+        child: FittedBox(
+          fit: BoxFit.fill,
+          child: SizedBox(
+            width: 200,
+            height: 280,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(
+                  'assets/art/tom-sawyer.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  height: 78,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          const Color(0xfffce58c).withValues(alpha: .25),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 13,
+                  right: 13,
+                  top: 9,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'TOM SAWYER',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'StorySerif',
+                          fontSize: 25,
+                          height: .98,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xff214b43),
+                          shadows: [
+                            Shadow(
+                              color: const Color(0xfff9e089),
+                              blurRadius: 3,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        book.author,
+                        style: const TextStyle(
+                          fontFamily: 'StorySerif',
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                          color: Color(0xff214b43),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Positioned(
+                  left: 0,
+                  width: 5,
+                  top: 0,
+                  bottom: 0,
+                  child: ColoredBox(color: Colors.black26),
+                ),
+                const Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 7,
+                  child: Text(
+                    'S T O R Y L E A F',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 8,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Original vector illustration: a Mississippi dusk / a village school.

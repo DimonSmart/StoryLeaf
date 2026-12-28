@@ -20,12 +20,18 @@ jobs:
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build apk --debug --target lib/main.dart
+      - run: cp build/app/outputs/flutter-apk/app-debug.apk "$RUNNER_TEMP/storyleaf-normal-debug.apk"
       - run: flutter build apk --release --target lib/main.dart
+      - run: cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/storyleaf-normal-release.apk"
       - run: flutter build apk --debug --target lib/main_demo.dart
+      - run: cp build/app/outputs/flutter-apk/app-debug.apk "$RUNNER_TEMP/storyleaf-demo-debug.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: storyleaf-debug-demo
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: storyleaf-android-apks
+          path: |
+            ${{ runner.temp }}/storyleaf-normal-debug.apk
+            ${{ runner.temp }}/storyleaf-normal-release.apk
+            ${{ runner.temp }}/storyleaf-demo-debug.apk
   ios:
     runs-on: macos-latest
     steps:

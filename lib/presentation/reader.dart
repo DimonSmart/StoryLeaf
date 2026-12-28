@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../domain/book.dart';
 import '../domain/reading.dart';
+import '../domain/speech.dart';
 import '../application/app_model.dart';
 import 'book_art.dart';
 import 'paginator.dart';
@@ -25,6 +26,12 @@ class _ReaderScreenState extends State<ReaderScreen>
   Future<PageLayout>? pendingLayout;
   late StoryModel m = widget.model;
   BookEdition get b => widget.book;
+  late final Future<EngineAvailability> engineAvailability = _availability();
+  Future<EngineAvailability> _availability() async {
+    final speech = await m.recognizer.checkAvailability(b.language);
+    return speech.ready ? m.aligner.checkAvailability(b.language) : speech;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -105,44 +112,49 @@ class _ReaderScreenState extends State<ReaderScreen>
       child: Scaffold(
         backgroundColor: dark
             ? const Color(0xff201f1b)
-            : const Color(0xffd9d3c4),
+            : const Color(0xffdde5d9),
         appBar: AppBar(
           backgroundColor: paper,
-          title: Text(
-            b.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontFamily: 'StorySerif', fontSize: 18),
+          title: Opacity(
+            opacity: controls ? 1 : 0,
+            child: Text(
+              b.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontFamily: 'StorySerif', fontSize: 18),
+            ),
           ),
           actions: [
-            IconButton(
-              tooltip: m.t('Text size', 'Размер текста'),
-              icon: const Icon(Icons.text_fields),
-              onPressed: () => showModalBottomSheet(
-                context: context,
-                builder: (_) => TextSettings(m),
-              ),
-            ),
-            IconButton(
-              tooltip: m.t('Chapters', 'Оглавление'),
-              icon: const Icon(Icons.list),
-              onPressed: () => showModalBottomSheet(
-                context: context,
-                builder: (ctx) => ListView(
-                  children: [
-                    for (final c in b.chapters)
-                      ListTile(
-                        title: Text(c.title),
-                        onTap: () {
-                          setState(() => anchor = c.range.start);
-                          m.bookmark(b, anchor);
-                          Navigator.pop(ctx);
-                        },
-                      ),
-                  ],
+            if (controls)
+              IconButton(
+                tooltip: m.t('Text size', 'Размер текста'),
+                icon: const Icon(Icons.text_fields),
+                onPressed: () => showModalBottomSheet(
+                  context: context,
+                  builder: (_) => TextSettings(m),
                 ),
               ),
-            ),
+            if (controls)
+              IconButton(
+                tooltip: m.t('Chapters', 'Оглавление'),
+                icon: const Icon(Icons.list),
+                onPressed: () => showModalBottomSheet(
+                  context: context,
+                  builder: (ctx) => ListView(
+                    children: [
+                      for (final c in b.chapters)
+                        ListTile(
+                          title: Text(c.title),
+                          onTap: () {
+                            setState(() => anchor = c.range.start);
+                            m.bookmark(b, anchor);
+                            Navigator.pop(ctx);
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+              ),
           ],
         ),
         body: SafeArea(
@@ -283,6 +295,23 @@ class _ReaderScreenState extends State<ReaderScreen>
                                       ),
                                       onTap: () =>
                                           setState(() => controls = !controls),
+                                    ),
+                                  ),
+                                  Positioned.fill(
+                                    child: IgnorePointer(
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                            color: dark
+                                                ? const Color(0xff3d4b37)
+                                                : const Color(0xff243f31),
+                                            width: 2.5,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
                                   if (controls)
@@ -448,6 +477,8 @@ class _ReaderScreenState extends State<ReaderScreen>
                             Text(
                               plan.status == PlanStatus.completed
                                   ? m.t('Complete', 'Выполнено')
+                                  : !m.hasData(b, day: m.today)
+                                  ? m.t('Tracking unavailable', 'Нет измерений')
                                   : '${coverage.words.where(plan.range.contains).length} / ${plan.range.length} · ${goalPercent(plan, coverage)}%',
                             ),
                           ],
@@ -479,13 +510,47 @@ class _ReaderScreenState extends State<ReaderScreen>
                             )
                           else
                             Expanded(
-                              child: Text(
-                                m.t(
-                                  'Read freely · Recognition currently unavailable',
-                                  'Свободное чтение · Распознавание пока недоступно',
-                                ),
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(fontSize: 12),
+                              child: FutureBuilder<EngineAvailability>(
+                                future: engineAvailability,
+                                builder: (context, snapshot) {
+                                  if (snapshot.data?.ready == true) {
+                                    return TextButton.icon(
+                                      onPressed: m.session?.active == true
+                                          ? m.stopReading
+                                          : () => m.startReading(
+                                              b,
+                                              WordRange(
+                                                anchor,
+                                                (anchor + 40).clamp(
+                                                  0,
+                                                  b.words.length,
+                                                ),
+                                              ),
+                                            ),
+                                      icon: Icon(
+                                        m.session?.active == true
+                                            ? Icons.pause_circle_outline
+                                            : Icons.mic_none,
+                                      ),
+                                      label: Text(
+                                        m.session?.active == true
+                                            ? m.t('Pause', 'Пауза')
+                                            : m.t(
+                                                'Start reading aloud',
+                                                'Начать чтение вслух',
+                                              ),
+                                      ),
+                                    );
+                                  }
+                                  return Text(
+                                    m.t(
+                                      'Read freely · Recognition currently unavailable',
+                                      'Свободное чтение · Распознавание пока недоступно',
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(fontSize: 12),
+                                  );
+                                },
                               ),
                             ),
                           if (m.session?.error != null)
@@ -522,6 +587,28 @@ class _ReaderScreenState extends State<ReaderScreen>
     final color = Theme.of(context).brightness == Brightness.dark
         ? const Color(0xfff1e7cf)
         : ink;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final currentWord = m.session?.book.id == b.id ? m.session!.position : null;
+    final readStyle = TextStyle(
+      backgroundColor: isDark
+          ? const Color(0xff405d45)
+          : const Color(0xffd5e8d2),
+    );
+    final currentStyle = TextStyle(
+      backgroundColor: isDark
+          ? const Color(0xff638569)
+          : const Color(0xff9cc9a5),
+      decoration: TextDecoration.underline,
+      decorationColor: isDark ? const Color(0xffc7e7c9) : forest,
+      decorationThickness: 2,
+    );
+    final partialStyle = TextStyle(
+      backgroundColor: isDark
+          ? const Color(0xff806c3b)
+          : const Color(0xfff3dda1),
+      decoration: TextDecoration.underline,
+    );
+
     return Container(
       decoration: BoxDecoration(
         color: paper,
@@ -550,9 +637,16 @@ class _ReaderScreenState extends State<ReaderScreen>
                       SizedBox(
                         width: 72,
                         height: 78,
-                        child: CustomPaint(
-                          painter: StoryArt(b.language == BookLanguage.ru),
-                        ),
+                        child: b.language == BookLanguage.en
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(3),
+                                child: Image.asset(
+                                  'assets/art/tom-sawyer.png',
+                                  fit: BoxFit.cover,
+                                  alignment: Alignment.bottomCenter,
+                                ),
+                              )
+                            : const CustomPaint(painter: StoryArt(true)),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -596,21 +690,22 @@ class _ReaderScreenState extends State<ReaderScreen>
                     for (var i = range.start; i < range.end; i++) ...[
                       TextSpan(
                         text: b.words[i].text,
-                        style: provisional.contains(i)
-                            ? const TextStyle(
-                                backgroundColor: Color(0x66edc46f),
-                                decoration: TextDecoration.underline,
-                              )
-                            : confirmed.contains(i)
-                            ? const TextStyle(
-                                backgroundColor: Color(0x287cb58b),
-                              )
+                        style: confirmed.contains(i)
+                            ? (currentWord == i ? currentStyle : readStyle)
+                            : provisional.contains(i)
+                            ? partialStyle
                             : null,
                       ),
                       TextSpan(
                         text: i == range.end - 1
                             ? b.suffix(i).trimRight()
                             : b.suffix(i),
+                        // Join adjacent accepted spans into a continuous fill,
+                        // but preserve a visible gap at unconfirmed words.
+                        style:
+                            confirmed.contains(i) && confirmed.contains(i + 1)
+                            ? readStyle
+                            : null,
                       ),
                     ],
                   ],

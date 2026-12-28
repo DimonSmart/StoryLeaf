@@ -29,6 +29,10 @@ flutter:
   uses-material-design: true
   assets:
     - assets/books/
+    - assets/art/
+    - assets/licenses/
+    - assets/fonts/LITERATA-OFL.txt
+    - assets/fonts/NOTO-LICENSE.txt
   fonts:
     - family: StorySerif
       fonts:

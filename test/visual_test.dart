@@ -45,6 +45,14 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(StoryApp(m));
     await tester.pumpAndSettle();
+    // Decode the actual raster cover outside fake-time before capturing.
+    await tester.runAsync(() async {
+      await precacheImage(
+        const AssetImage('assets/art/tom-sawyer.png'),
+        tester.element(find.byType(LibraryScreen)),
+      );
+    });
+    await tester.pumpAndSettle();
     await expectLater(
       find.byType(StoryApp),
       matchesGoldenFile('goldens/library-tablet.png'),
@@ -78,6 +86,7 @@ void main() {
     );
     await drag.cancel();
     await tester.pumpAndSettle();
+    expect(m.bookmarks[b.id] ?? 0, 0);
     tester.view.physicalSize = const Size(768, 1024);
     await tester.pumpAndSettle();
     await expectLater(

@@ -212,7 +212,7 @@ class LibraryScreen extends StatelessWidget {
   Future<void> openParent(BuildContext c) async {
     if (!m.parent) {
       final code = TextEditingController();
-      final ok = await showDialog<bool>(
+      final ok = await showDialog<String>(
         context: c,
         builder: (ctx) => AlertDialog(
           title: Text(m.t('Parent area', 'Родительский режим')),
@@ -225,11 +225,15 @@ class LibraryScreen extends StatelessWidget {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
+              onPressed: () => Navigator.pop(ctx, "reset"),
+              child: Text(m.t('Forgot PIN', 'Забыли PIN?')),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, "cancel"),
               child: Text(m.t('Cancel', 'Отмена')),
             ),
             FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
+              onPressed: () => Navigator.pop(ctx, "unlock"),
               child: Text(m.t('Unlock', 'Войти')),
             ),
           ],
@@ -237,7 +241,37 @@ class LibraryScreen extends StatelessWidget {
       );
       final v = code.text;
       code.dispose();
-      if (ok != true) return;
+      if (ok == "reset" && c.mounted) {
+        final confirm = await showDialog<bool>(
+          context: c,
+          builder: (ctx) => AlertDialog(
+            title: Text(
+              m.t('Erase all local data?', 'Удалить все локальные данные?'),
+            ),
+            content: Text(
+              m.t(
+                'This removes the profile, reading evidence, plans and voice template. This cannot be undone.',
+                'Профиль, чтение, планы и голосовой шаблон будут удалены безвозвратно.',
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(m.t('Cancel', 'Отмена')),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(
+                  m.t('Erase and start again', 'Стереть и начать заново'),
+                ),
+              ),
+            ],
+          ),
+        );
+        if (confirm == true) await m.reset(confirmedLostPin: true);
+        return;
+      }
+      if (ok != "unlock") return;
       if (!await m.unlock(v)) {
         if (c.mounted) {
           ScaffoldMessenger.of(c).showSnackBar(
@@ -769,6 +803,22 @@ class _ParentScreenState extends State<ParentScreen> {
                             )
                           else ...[
                             GoalBar(m, b, p),
+                            if (m.planDecision(b, p) ==
+                                CompletionDecision.needsReview)
+                              Text(
+                                m.t(
+                                  'Needs review: voice result not confirmed',
+                                  'Требуется проверка: голос не подтверждён',
+                                ),
+                              ),
+                            if (m.planDecision(b, p) ==
+                                CompletionDecision.unavailable)
+                              Text(
+                                m.t(
+                                  'Automatic measurement unavailable',
+                                  'Автоматическое измерение недоступно',
+                                ),
+                              ),
                             Text(
                               '${p.unit.name}: ${p.amount} · ${p.range.length} ${m.t('words', 'слов')}',
                             ),
@@ -835,6 +885,30 @@ class _ParentScreenState extends State<ParentScreen> {
                         ],
                       ),
                     ),
+                  ),
+                  ExpansionTile(
+                    title: Text(m.t('Reading sessions', 'История сеансов')),
+                    children: [
+                      for (final session in m.sessionHistory.where(
+                        (x) => x['edition'] == b.id,
+                      ))
+                        ListTile(
+                          title: Text(
+                            DateTime.parse(session['started'] as String)
+                                .toLocal()
+                                .toString()
+                                .substring(0, 16),
+                          ),
+                          subtitle: Text(
+                            session['status'] == 'finished'
+                                ? m.t('Finished', 'Завершён')
+                                : m.t(
+                                    'Interrupted or ongoing',
+                                    'Прерван или продолжается',
+                                  ),
+                          ),
+                        ),
+                    ],
                   ),
                   ExpansionTile(
                     title: Text(m.t('Goal history', 'История планов')),
@@ -1296,9 +1370,16 @@ class _PrivacyScreenState extends State<PrivacyScreen>
                               : m.t('No demo template', 'Нет демо-шаблона'),
                         ),
                       ),
+                      if (m.enrolling) const LinearProgressIndicator(),
+                      if (m.enrollmentProgress case final progress?)
+                        Text(
+                          '${progress.sufficientSpeech.inSeconds}s · ${progress.status}',
+                        ),
+                      if (m.enrollmentError case final error?) Text(error),
                       if (m.demo)
                         FilledButton(
-                          onPressed: m.profile?.voiceRequired == true
+                          onPressed:
+                              m.profile?.voiceRequired == true && !m.enrolling
                               ? m.enrollDemo
                               : null,
                           child: Text(

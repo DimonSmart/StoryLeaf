@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import '../domain/book.dart';
 import '../domain/reading.dart';
@@ -42,6 +43,7 @@ class ReadingSessionController {
   StreamSubscription<AudioChunk>? _audio;
   AudioSource? _source;
   DateTime? _startedAt;
+  int _captureOffset = 0;
   bool _active = false;
   Future<void> _queue = Future.value();
   int _generation = 0;
@@ -68,9 +70,10 @@ class ReadingSessionController {
     _gaps.clear();
     _voiceUnavailable = false;
     final now = clock.now();
-    _startedAt = now;
+    _startedAt = now.toUtc();
+    _captureOffset = now.toLocal().timeZoneOffset.inMinutes;
     final cfg = AudioConfig(
-      '${profile.id}:${book.id}:${now.microsecondsSinceEpoch}',
+      '${profile.id}:${book.id}:${now.microsecondsSinceEpoch}:${Random.secure().nextInt(1 << 32)}',
       _generation,
     );
     _config = cfg;
@@ -146,6 +149,7 @@ class ReadingSessionController {
             },
           );
     }
+    await store.startSession(cfg.sessionId, profile.id, book.id, now);
     await store.markMeasured(profile.id, book.id, LocalDay.at(now).date);
     onChanged();
   }
@@ -221,13 +225,14 @@ class ReadingSessionController {
     for (final f in copied) {
       if (f.word < 0 ||
           f.word >= book.words.length ||
-          _gaps.any((gap) => gap.overlaps(f.interval)))
+          _gaps.any((gap) => gap.overlaps(f.interval))) {
         continue;
+      }
       _facts[f.id] = f;
       final capture = _startedAt!.add(
         Duration(microseconds: f.interval.start * 1000000 ~/ 16000),
       );
-      final day = LocalDay.at(capture);
+      final day = LocalDay.fromUtcOffset(capture, _captureOffset);
       days.add(day.date);
       converted.add(
         WordEvidence(
@@ -295,6 +300,7 @@ class ReadingSessionController {
     await _persist(finalUpdate.facts);
     await _recognition?.cancel();
     await _speakerUpdates?.cancel();
+    await store.endSession(_config!.sessionId, clock.now(), cancelled: false);
     _active = false;
     provisional = {};
     onChanged();
@@ -311,6 +317,7 @@ class ReadingSessionController {
     await _speakerUpdates?.cancel();
     await _speaker?.cancel();
     await _alignment?.cancel();
+    await store.endSession(_config!.sessionId, clock.now(), cancelled: true);
     provisional = {};
     onChanged();
   }

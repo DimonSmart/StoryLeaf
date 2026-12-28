@@ -24,7 +24,10 @@ class ReadingStore {
     final db = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 1,
+        version: 2,
+        onUpgrade: (db, oldVersion, newVersion) async {
+          if (oldVersion < 2) await _createSessions(db);
+        },
         onCreate: (db, _) async {
           await db.execute(
             'CREATE TABLE settings (key TEXT PRIMARY KEY,value TEXT NOT NULL)',
@@ -45,11 +48,55 @@ class ReadingStore {
           await db.execute(
             'CREATE TABLE measurements (profile TEXT,edition TEXT,day TEXT,text INTEGER,errors INTEGER,PRIMARY KEY(profile,edition,day))',
           );
+          await _createSessions(db);
         },
       ),
     );
     return ReadingStore(db);
   }
+
+  static Future<void> _createSessions(Database db) => db.execute(
+    'CREATE TABLE sessions (id TEXT PRIMARY KEY,profile TEXT,edition TEXT,started TEXT,ended TEXT,status TEXT,text_measurement INTEGER,error_measurement INTEGER)',
+  );
+  Future<void> startSession(
+    String id,
+    String profile,
+    String edition,
+    DateTime time,
+  ) async {
+    await db.insert('sessions', {
+      'id': id,
+      'profile': profile,
+      'edition': edition,
+      'started': time.toUtc().toIso8601String(),
+      'status': 'active',
+      'text_measurement': Measurement.measured.index,
+      'error_measurement': Measurement.measured.index,
+    });
+  }
+
+  Future<void> endSession(
+    String id,
+    DateTime time, {
+    required bool cancelled,
+  }) async {
+    await db.update(
+      'sessions',
+      {
+        'ended': time.toUtc().toIso8601String(),
+        'status': cancelled ? 'interrupted' : 'finished',
+      },
+      where: 'id=?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<List<Map<String, Object?>>> sessions(String profile) => db.query(
+    'sessions',
+    where: 'profile=?',
+    whereArgs: [profile],
+    orderBy: 'started DESC',
+  );
 
   Future<String?> setting(String key) async {
     final rows = await db.query('settings', where: 'key=?', whereArgs: [key]);
@@ -270,6 +317,7 @@ class ReadingStore {
     await db.transaction((tx) async {
       for (final table in [
         'evidence',
+        'sessions',
         'plans',
         'measurements',
         'bookmark',

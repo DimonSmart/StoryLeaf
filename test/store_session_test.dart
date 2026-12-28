@@ -205,4 +205,151 @@ void main() {
     clock.value = clock.value.add(const Duration(seconds: 31));
     expect(await p.verify('1234'), isTrue);
   });
+
+  test('late voice verdict changes qualified and error coverage without inventing text', () async {
+    final b = bookOf(10);
+    final plan = DailyPlan(
+      id: 'voice-plan',
+      profile: 'a',
+      edition: 'b',
+      date: LocalDay.at(clock.now()).date,
+      revision: 1,
+      amount: 10,
+      range: const WordRange(0, 10),
+      unit: GoalUnit.words,
+      created: clock.now(),
+    );
+    await store.assign(plan);
+    final c = ReadingSessionController(
+      store: store,
+      recognizer: ScriptedRecognizer(),
+      aligner: ScriptedAligner(),
+      book: b,
+      profile: const Profile('a', 'A', voiceRequired: true),
+      clock: clock,
+      onChanged: () {},
+      policy: const ReferenceCompletionPolicy(),
+    );
+    await c.start(const WordRange(0, 10));
+    final cfg = c.configuration!;
+    final samples = const SampleInterval(0, 3200);
+    await c.acceptRecognition(
+      RecognitionUpdate(cfg, 'first', 0, true, samples, [
+        const RecognizedToken('error:0'),
+        for (var n = 1; n < 10; n++) RecognizedToken('$n'),
+      ]),
+    );
+    var cv = Coverage(await store.facts('a', 'b'));
+    expect(cv.words.length, 9);
+    expect(cv.errors, isEmpty);
+    expect(cv.qualified, isEmpty);
+    await c.acceptVoice(
+      SpeakerInterval(cfg, samples, 0, true, VoiceStatus.mismatched),
+    );
+    cv = Coverage(await store.facts('a', 'b'));
+    expect(cv.words.length, 9);
+    expect(cv.errors, isEmpty);
+    await c.acceptVoice(
+      SpeakerInterval(cfg, samples, 1, true, VoiceStatus.matched),
+    );
+    cv = Coverage(await store.facts('a', 'b'));
+    expect(cv.words.length, 9);
+    expect(cv.errors, {0});
+    expect(cv.qualified.length, 9);
+    final second = const SampleInterval(3200, 6400);
+    await c.acceptRecognition(
+      RecognitionUpdate(cfg, 'corrected', 0, true, second, const [
+        RecognizedToken('0'),
+      ]),
+    );
+    expect(
+      (await store.currentPlan('a', plan.date))!.status,
+      PlanStatus.active,
+    );
+    await c.acceptVoice(
+      SpeakerInterval(cfg, second, 0, true, VoiceStatus.matched),
+    );
+    expect(
+      (await store.currentPlan('a', plan.date))!.status,
+      PlanStatus.completed,
+    );
+    expect(Coverage(await store.facts('a', 'b')).errors, {0});
+    await c.finish();
+    expect((await store.sessions('a')).single['status'], 'finished');
+  });
+  test('sample clock splits midnight and ignores processing day', () async {
+    clock.value = DateTime(2026, 1, 1, 23, 59, 59);
+    final c = ReadingSessionController(
+      store: store,
+      recognizer: ScriptedRecognizer(),
+      aligner: ScriptedAligner(),
+      book: bookOf(20),
+      profile: const Profile('a', 'A'),
+      clock: clock,
+      onChanged: () {},
+    );
+    await c.start(const WordRange(0, 20));
+    final cfg = c.configuration!;
+    clock.value = DateTime(2026, 1, 2, 12);
+    await c.acceptRecognition(
+      RecognitionUpdate(
+        cfg,
+        'before',
+        0,
+        true,
+        const SampleInterval(0, 320),
+        const [RecognizedToken('1')],
+      ),
+    );
+    await c.acceptRecognition(
+      RecognitionUpdate(
+        cfg,
+        'after',
+        0,
+        true,
+        const SampleInterval(32000, 32320),
+        const [RecognizedToken('2')],
+      ),
+    );
+    expect(Coverage(await store.facts('a', 'b', day: '2026-01-01')).words, {1});
+    expect(Coverage(await store.facts('a', 'b', day: '2026-01-02')).words, {2});
+    await c.cancel();
+    expect((await store.sessions('a')).single['status'], 'interrupted');
+  });
+  test(
+    'manual confirmation does not create facts and reset erases all scopes',
+    () async {
+      final p = DailyPlan(
+        id: 'manual',
+        profile: 'a',
+        edition: 'b',
+        date: '2026-01-01',
+        revision: 1,
+        amount: 10,
+        range: const WordRange(0, 10),
+        unit: GoalUnit.words,
+        created: clock.now(),
+      );
+      await store.assign(p);
+      await store.updatePlan(
+        p.change(
+          status: PlanStatus.completed,
+          kind: CompletionKind.parent,
+          completed: clock.now(),
+        ),
+      );
+      expect(await store.facts('a', 'b'), isEmpty);
+      expect(await store.measuredDays('a', 'b'), isEmpty);
+      expect(
+        (await store.currentPlan('a', p.date))!.kind,
+        CompletionKind.parent,
+      );
+      await store.saveProfile(const Profile('a', 'Alex'));
+      await store.saveBookmark('a', 'b', 9);
+      await store.erase();
+      expect(await store.profile(), isNull);
+      expect(await store.plans('a'), isEmpty);
+      expect(await store.bookmark('a', 'b'), 0);
+    },
+  );
 }

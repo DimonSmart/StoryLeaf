@@ -27,11 +27,7 @@ class PageTurnView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final initial = previous == null ? 0 : 1;
-    final sheets = [
-      if (previous != null) previous!,
-      current,
-      if (next != null) next!,
-    ];
+    final sheets = [?previous, current, ?next];
     if (reduced) {
       return _ReducedTurn(
         current: current,

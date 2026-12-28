@@ -34,6 +34,14 @@ class LocalDay {
       l.timeZoneOffset.inMinutes,
     );
   }
+  factory LocalDay.fromUtcOffset(DateTime utc, int offsetMinutes) {
+    final local = utc.toUtc().add(Duration(minutes: offsetMinutes));
+    return LocalDay(
+      local.toIso8601String().substring(0, 10),
+      utc.toUtc(),
+      offsetMinutes,
+    );
+  }
   static String subtract(String day, int count) =>
       DateTime.parse("${day}T00:00:00Z")
           .subtract(Duration(days: count))
