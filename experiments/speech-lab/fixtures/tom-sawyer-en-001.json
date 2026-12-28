@@ -1,0 +1,18 @@
+{
+  "id": "tom-sawyer-en-001",
+  "language": "en",
+  "author": "Mark Twain",
+  "book_id": "tom-sawyer-1876-v1",
+  "chapter_index_zero_based": 1,
+  "chapter_title": "Chapter I",
+  "paragraph_start_index_zero_based": 6,
+  "paragraph_end_index_exclusive": 10,
+  "source_asset": "assets/books/tom-sawyer-1876-v1.json",
+  "reference_file": "tom-sawyer-en-001.txt",
+  "encoding": "UTF-8",
+  "newline": "LF; blank line between paragraphs; final LF",
+  "sha256": "dd65575f8f86e9293f76207fa8980947fe6c8d93659579e9898d205526668d86",
+  "display_word_count": 143,
+  "word_count_note": "Words with internal apostrophes or hyphens counted together; use the product normalizer for alignment metrics.",
+  "status": "reference-only; no recorded samples or ASR performance claimed"
+}
