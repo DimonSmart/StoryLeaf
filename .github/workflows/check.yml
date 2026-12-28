@@ -1,0 +1,47 @@
+name: StoryLeaf verification
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+        if: runner.os == 'Linux'
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test integration_test
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - run: flutter build apk --debug --target lib/main.dart
+      - run: cp build/app/outputs/flutter-apk/app-debug.apk "$RUNNER_TEMP/storyleaf-normal-debug.apk"
+      - run: flutter build apk --release --target lib/main.dart
+      - run: cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/storyleaf-normal-release.apk"
+      - run: flutter build apk --debug --target lib/main_demo.dart
+      - run: cp build/app/outputs/flutter-apk/app-debug.apk "$RUNNER_TEMP/storyleaf-demo-debug.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: storyleaf-android-apks
+          path: |
+            ${{ runner.temp }}/storyleaf-normal-debug.apk
+            ${{ runner.temp }}/storyleaf-normal-release.apk
+            ${{ runner.temp }}/storyleaf-demo-debug.apk
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+        if: runner.os == 'Linux'
+      - run: flutter pub get
+      - run: flutter build ios --simulator --debug --target lib/main.dart
+      - run: flutter build ios --simulator --debug --target lib/main_demo.dart
