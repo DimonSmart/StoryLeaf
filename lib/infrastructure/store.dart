@@ -24,9 +24,13 @@ class ReadingStore {
     final db = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 2,
+        version: 3,
         onUpgrade: (db, oldVersion, newVersion) async {
           if (oldVersion < 2) await _createSessions(db);
+          if (oldVersion < 3)
+            await db.execute(
+              "ALTER TABLE plans ADD COLUMN voice_required INTEGER NOT NULL DEFAULT 0",
+            );
         },
         onCreate: (db, _) async {
           await db.execute(
@@ -42,7 +46,7 @@ class ReadingStore {
             'CREATE INDEX evidence_lookup ON evidence(profile,edition,day)',
           );
           await db.execute(
-            'CREATE TABLE plans (id TEXT,revision INTEGER,profile TEXT,edition TEXT,day TEXT,start INTEGER,end INTEGER,unit TEXT,amount INTEGER,status TEXT,kind TEXT,created TEXT,completed TEXT,acknowledged INTEGER,PRIMARY KEY(id,revision))',
+            'CREATE TABLE plans (id TEXT,revision INTEGER,profile TEXT,edition TEXT,day TEXT,start INTEGER,end INTEGER,unit TEXT,amount INTEGER,status TEXT,kind TEXT,created TEXT,completed TEXT,acknowledged INTEGER,voice_required INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(id,revision))',
           );
           await db.execute('CREATE INDEX plan_lookup ON plans(profile,day)');
           await db.execute(
@@ -51,6 +55,12 @@ class ReadingStore {
           await _createSessions(db);
         },
       ),
+    );
+    await db.update(
+      "sessions",
+      {"status": "interrupted"},
+      where: "status=?",
+      whereArgs: ["active"],
     );
     return ReadingStore(db);
   }
@@ -188,13 +198,14 @@ class ReadingStore {
             whereArgs: [e.id, e.session, e.word, e.profile, e.edition],
           );
         }
-        await tx.insert('measurements', {
-          'profile': e.profile,
-          'edition': e.edition,
-          'day': e.day.date,
-          'text': 1,
-          'errors': 1,
-        }, conflictAlgorithm: ConflictAlgorithm.ignore);
+        await _mergeMeasurement(
+          tx,
+          e.profile,
+          e.edition,
+          e.day.date,
+          Measurement.measured,
+          Measurement.measured,
+        );
       }
     });
   }
@@ -212,19 +223,54 @@ class ReadingStore {
     return rows.map(_readFact).toList();
   }
 
+  static Future<void> _mergeMeasurement(
+    DatabaseExecutor tx,
+    String profile,
+    String edition,
+    String day,
+    Measurement text,
+    Measurement errors,
+  ) => tx.rawInsert(
+    'INSERT INTO measurements(profile,edition,day,text,errors) VALUES(?,?,?,?,?) ON CONFLICT(profile,edition,day) DO UPDATE SET text=MAX(text,excluded.text),errors=MAX(errors,excluded.errors)',
+    [profile, edition, day, text.index, errors.index],
+  );
   Future<void> markMeasured(
     String profile,
     String edition,
     String day, {
     bool errors = true,
+  }) => _mergeMeasurement(
+    db,
+    profile,
+    edition,
+    day,
+    Measurement.measured,
+    errors ? Measurement.measured : Measurement.notMeasured,
+  );
+  Future<void> markPartial(String profile, String edition, String day) =>
+      _mergeMeasurement(
+        db,
+        profile,
+        edition,
+        day,
+        Measurement.partial,
+        Measurement.partial,
+      );
+  Future<Map<String, Measurement>> measurements(
+    String profile,
+    String edition, {
+    bool errors = false,
   }) async {
-    await db.insert('measurements', {
-      'profile': profile,
-      'edition': edition,
-      'day': day,
-      'text': 1,
-      'errors': errors ? 1 : 0,
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
+    final field = errors ? 'errors' : 'text';
+    final rows = await db.query(
+      'measurements',
+      where: 'profile=? AND edition=?',
+      whereArgs: [profile, edition],
+    );
+    return {
+      for (final row in rows)
+        row['day'] as String: Measurement.values[row[field] as int],
+    };
   }
 
   Future<Set<String>> measuredDays(
@@ -234,7 +280,7 @@ class ReadingStore {
   }) async {
     final rows = await db.query(
       'measurements',
-      where: 'profile=? AND edition=? AND ${errors ? 'errors' : 'text'}=1',
+      where: 'profile=? AND edition=? AND ${errors ? 'errors' : 'text'}>0',
       whereArgs: [profile, edition],
     );
     return rows.map((r) => r['day'] as String).toSet();
@@ -255,6 +301,7 @@ class ReadingStore {
     'created': p.created.toIso8601String(),
     'completed': p.completed?.toIso8601String(),
     'acknowledged': p.acknowledged ? 1 : 0,
+    'voice_required': p.voiceRequired ? 1 : 0,
   };
   DailyPlan _readPlan(Map<String, Object?> r) => DailyPlan(
     id: r['id'] as String,
@@ -274,6 +321,7 @@ class ReadingStore {
         ? null
         : DateTime.parse(r['completed'] as String),
     acknowledged: r['acknowledged'] == 1,
+    voiceRequired: r['voice_required'] == 1,
   );
   Future<List<DailyPlan>> plans(String profile) async => (await db.query(
     'plans',

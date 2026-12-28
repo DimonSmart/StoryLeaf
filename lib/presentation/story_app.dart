@@ -10,9 +10,47 @@ import 'book_art.dart';
 import 'reader.dart';
 import 'paginator.dart';
 
-class StoryApp extends StatelessWidget {
+String _unitLabel(StoryModel m, GoalUnit unit) => switch (unit) {
+  GoalUnit.words => m.t('Words', 'Слова'),
+  GoalUnit.pages => m.t('Pages', 'Страницы'),
+  GoalUnit.chapter => m.t('To chapter end', 'До конца главы'),
+  GoalUnit.range => m.t('Selected range', 'Выбранный диапазон'),
+};
+String _planStatus(StoryModel m, PlanStatus status) => switch (status) {
+  PlanStatus.active => m.t('Not completed', 'Не завершён'),
+  PlanStatus.completed => m.t('Completed', 'Выполнен'),
+  PlanStatus.cancelled => m.t('Cancelled', 'Отменён'),
+  PlanStatus.replaced => m.t('Replaced', 'Заменён'),
+};
+
+class StoryApp extends StatefulWidget {
   final StoryModel model;
   const StoryApp(this.model, {super.key});
+  @override
+  State<StoryApp> createState() => _StoryAppState();
+}
+
+class _StoryAppState extends State<StoryApp> with WidgetsBindingObserver {
+  StoryModel get model => widget.model;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      model.refresh();
+    }
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: model,
@@ -268,7 +306,23 @@ class LibraryScreen extends StatelessWidget {
             ],
           ),
         );
-        if (confirm == true) await m.reset(confirmedLostPin: true);
+        if (confirm == true) {
+          try {
+            await m.reset(confirmedLostPin: true);
+          } catch (_) {
+            if (c.mounted)
+              ScaffoldMessenger.of(c).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    m.t(
+                      'Could not erase secure storage. Try again.',
+                      'Не удалось очистить защищённое хранилище. Повторите попытку.',
+                    ),
+                  ),
+                ),
+              );
+          }
+        }
         return;
       }
       if (ok != "unlock") return;
@@ -545,10 +599,21 @@ class BookDetails extends StatelessWidget {
     body: ListView(
       padding: const EdgeInsets.all(20),
       children: [
+        if (m.demo) const DemoLabel(),
         Center(child: SizedBox(width: 170, child: BookCover(b))),
         const SizedBox(height: 14),
         Center(child: Text(b.author)),
         Center(child: Text('${b.words.length} ${m.t('words', 'слов')}')),
+        if (!m.demo)
+          Center(
+            child: Text(
+              m.t(
+                'Free reading; automatic tracking unavailable',
+                'Свободное чтение; автоматическое отслеживание недоступно',
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
         const SizedBox(height: 14),
         FilledButton.icon(
           onPressed: () => onRead(context, null),
@@ -773,6 +838,20 @@ class _ParentScreenState extends State<ParentScreen> {
                               );
                             },
                           ),
+                          if ((m.measurementStates[b.id]?.values.contains(
+                                    Measurement.partial,
+                                  ) ??
+                                  false) ||
+                              (m.errorStates[b.id]?.values.contains(
+                                    Measurement.partial,
+                                  ) ??
+                                  false))
+                            Text(
+                              m.t(
+                                'Some sessions were interrupted; measured totals may be partial.',
+                                'Часть сеансов прервана; измеренные итоги могут быть неполными.',
+                              ),
+                            ),
                           Text(
                             m.t(
                               'Estimated speech-recognition errors; uncertainty is possible.',
@@ -820,7 +899,7 @@ class _ParentScreenState extends State<ParentScreen> {
                                 ),
                               ),
                             Text(
-                              '${p.unit.name}: ${p.amount} · ${p.range.length} ${m.t('words', 'слов')}',
+                              '${_unitLabel(m, p.unit)}: ${p.amount} · ${p.range.length} ${m.t('words', 'слов')}',
                             ),
                             if (p.kind == CompletionKind.parent)
                               Text(
@@ -830,7 +909,7 @@ class _ParentScreenState extends State<ParentScreen> {
                                 ),
                               ),
                             Text(
-                              m.profile!.voiceRequired
+                              p.voiceRequired
                                   ? m.t(
                                       'Voice check requested; qualified: ${today.qualified.where(p.range.contains).length}',
                                       'Голос включён; подтверждено: ${today.qualified.where(p.range.contains).length}',
@@ -921,7 +1000,7 @@ class _ParentScreenState extends State<ParentScreen> {
                             '${plan.date} · ${plan.range.length} ${m.t('words', 'слов')}',
                           ),
                           subtitle: Text(
-                            '${plan.status.name} · r${plan.revision}',
+                            '${_planStatus(m, plan.status)} · ${m.t('revision', 'версия')} ${plan.revision}',
                           ),
                         ),
                     ],
@@ -1056,13 +1135,13 @@ class PlanDialog extends StatefulWidget {
 class _PlanDialogState extends State<PlanDialog> {
   GoalUnit unit = GoalUnit.words;
   late final start = TextEditingController(
-    text: '${widget.m.bookmarks[widget.b.id] ?? 0}',
+    text: '${(widget.m.bookmarks[widget.b.id] ?? 0) + 1}',
   );
   final amount = TextEditingController(text: '300'),
       end = TextEditingController(text: '300');
   WordRange? preview;
   String? error;
-  bool busy = false;
+  bool busy = false, shortened = false;
   @override
   void dispose() {
     start.dispose();
@@ -1074,33 +1153,43 @@ class _PlanDialogState extends State<PlanDialog> {
   Future<void> calculate() async {
     setState(() => busy = true);
     try {
-      final s = int.parse(start.text), n = int.parse(amount.text);
+      final s = int.parse(start.text) - 1;
+      final n = unit == GoalUnit.words || unit == GoalUnit.pages
+          ? int.parse(amount.text)
+          : 1;
       final mq = MediaQuery.of(context);
       PageLayout? layout = widget.m.readerLayouts[widget.b.id];
-      if (unit == GoalUnit.pages && layout == null) {
-        final spread =
-            mq.size.width >= 760 && mq.size.width > mq.size.height * 1.1;
-        layout = await const TextPaginator().layout(
-          widget.b,
-          LayoutSpec(
-            (spread ? mq.size.width / 2 : mq.size.width) - 76,
-            mq.size.height - 260,
-            widget.m.fontSize,
-            mq.textScaler.scale(1),
-          ),
+      final m = widget.m;
+      if (unit == GoalUnit.pages) {
+        // Use the reader's exact last measured layout if the width/font still
+        // match. Otherwise prepare its geometry for current device dimensions.
+        final available = Size(
+          mq.size.width - 8 - mq.padding.horizontal,
+          mq.size.height - 8 - mq.padding.vertical,
         );
+        final geometry = ReaderGeometry.forViewport(
+          available,
+          m.fontSize,
+          mq.textScaler,
+        );
+        if (layout?.spec == null ||
+            (layout!.spec!.width - geometry.spec.width).abs() > 10 ||
+            layout.spec!.fontSize != m.fontSize) {
+          layout = await const TextPaginator().layout(widget.b, geometry.spec);
+        }
       }
-      final result = goalRange(
-        widget.b,
-        s,
-        unit,
-        n,
-        layout: layout,
-        end: int.tryParse(end.text),
-      );
+      final stop = int.tryParse(end.text);
+      final result = goalRange(widget.b, s, unit, n, layout: layout, end: stop);
+      final reducedGoal = switch (unit) {
+        GoalUnit.words => result.length < n,
+        GoalUnit.pages => layout!.pages.length - layout.pageFor(s) < n,
+        GoalUnit.range => stop! > widget.b.words.length,
+        GoalUnit.chapter => false,
+      };
       if (mounted) {
         setState(() {
           preview = result;
+          shortened = reducedGoal;
           error = null;
         });
       }
@@ -1168,8 +1257,8 @@ class _PlanDialogState extends State<PlanDialog> {
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: m.t(
-                    'Start word (0-based)',
-                    'Начальное слово (с 0)',
+                    'Start at word (1 = first)',
+                    'Начать со слова (1 = первое)',
                   ),
                 ),
                 onChanged: (_) => setState(() => preview = null),
@@ -1189,8 +1278,8 @@ class _PlanDialogState extends State<PlanDialog> {
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: m.t(
-                      'End word (exclusive)',
-                      'Конечное слово (не включительно)',
+                      'Last word (included)',
+                      'Последнее слово (включительно)',
                     ),
                   ),
                   onChanged: (_) => setState(() => preview = null),
@@ -1199,7 +1288,7 @@ class _PlanDialogState extends State<PlanDialog> {
               if (error != null) Text(error!),
               if (preview case final p?) ...[
                 Text(
-                  '${p.length} ${m.t('words', 'слов')} · [${p.start}, ${p.end})',
+                  '${p.length} ${m.t('words', 'слов')} · ${p.start + 1}–${p.end}',
                 ),
                 Text(
                   widget.b.text(
@@ -1208,8 +1297,18 @@ class _PlanDialogState extends State<PlanDialog> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (unit == GoalUnit.words &&
-                    p.length < (int.tryParse(amount.text) ?? 0))
+                Text(
+                  m.t('Ends with:', 'Заканчивается:'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                Text(
+                  widget.b.text(
+                    WordRange((p.end - 10).clamp(p.start, p.end - 1), p.end),
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (shortened)
                   Text(
                     m.t(
                       'End of book: confirm shorter goal.',
@@ -1238,7 +1337,9 @@ class _PlanDialogState extends State<PlanDialog> {
                 widget.b,
                 preview!,
                 unit,
-                int.tryParse(amount.text) ?? preview!.length,
+                unit == GoalUnit.words || unit == GoalUnit.pages
+                    ? int.parse(amount.text)
+                    : preview!.length,
               );
               if (context.mounted) Navigator.pop(context);
             },
@@ -1296,6 +1397,7 @@ class _PrivacyScreenState extends State<PrivacyScreen>
           builder: (_, _) => ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              if (m.demo) const DemoLabel(),
               Text(
                 m.profile?.name ?? '',
                 style: Theme.of(context).textTheme.headlineSmall,
@@ -1336,7 +1438,21 @@ class _PrivacyScreenState extends State<PrivacyScreen>
                     );
                     if (consent != true) return;
                   }
-                  await m.setVoice(value);
+                  try {
+                    await m.setVoice(value);
+                  } catch (_) {
+                    if (context.mounted)
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            m.t(
+                              'Voice setting could not be saved',
+                              'Не удалось сохранить настройку голоса',
+                            ),
+                          ),
+                        ),
+                      );
+                  }
                 },
                 title: Text(
                   m.t('Optional voice verification', 'Проверка голоса'),
@@ -1387,7 +1503,23 @@ class _PrivacyScreenState extends State<PrivacyScreen>
                           ),
                         ),
                       TextButton(
-                        onPressed: () => m.setVoice(false),
+                        onPressed: () async {
+                          try {
+                            await m.setVoice(false);
+                          } catch (_) {
+                            if (context.mounted)
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    m.t(
+                                      'Template could not be deleted',
+                                      'Не удалось удалить шаблон',
+                                    ),
+                                  ),
+                                ),
+                              );
+                          }
+                        },
                         child: Text(
                           m.t(
                             'Delete template and revoke consent',
@@ -1429,7 +1561,22 @@ class _PrivacyScreenState extends State<PrivacyScreen>
                     ),
                   );
                   if (ok == true) {
-                    await m.reset();
+                    try {
+                      await m.reset();
+                    } catch (_) {
+                      if (context.mounted)
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              m.t(
+                                'Could not erase secure storage. Try again.',
+                                'Не удалось очистить защищённое хранилище. Повторите попытку.',
+                              ),
+                            ),
+                          ),
+                        );
+                      return;
+                    }
                     if (context.mounted) {
                       Navigator.popUntil(context, (route) => route.isFirst);
                     }

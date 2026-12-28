@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -17,6 +19,25 @@ class FakeClock implements Clock {
   DateTime value = DateTime(2026, 1, 1, 12);
   @override
   DateTime now() => value;
+}
+
+class TestAudio implements AudioSource {
+  final chunks = StreamController<AudioChunk>();
+  AudioConfig? config;
+  @override
+  Stream<AudioChunk> start(AudioConfig c) {
+    config = c;
+    return chunks.stream;
+  }
+
+  void send(int amplitude) {
+    chunks.add(
+      AudioChunk(config!, 0, Int16List.fromList(List.filled(320, amplitude))),
+    );
+  }
+
+  @override
+  Future<void> stop() async {}
 }
 
 void main() {
@@ -217,6 +238,7 @@ void main() {
       amount: 10,
       range: const WordRange(0, 10),
       unit: GoalUnit.words,
+      voiceRequired: true,
       created: clock.now(),
     );
     await store.assign(plan);
@@ -352,4 +374,72 @@ void main() {
       expect(await store.bookmark('a', 'b'), 0);
     },
   );
+
+  test(
+    'synthetic PCM source has an explicit gap on shared sample clock',
+    () async {
+      final cfg = const AudioConfig('synthetic', 2);
+      final stream = await SyntheticAudioSource(
+        frames: 4,
+        gapAt: 1,
+      ).start(cfg).toList();
+      expect(stream.map((x) => x.startSample), [0, 320, 640, 960]);
+      expect(stream.map((x) => x.endSample), [320, 640, 960, 1280]);
+      expect(stream[1].gap, isTrue);
+      expect(stream[1].pcm, isEmpty);
+      expect(stream.every((x) => x.config.sessionId == 'synthetic'), isTrue);
+    },
+  );
+  test('microphone level follows PCM, settles in silence and never creates coverage', () async {
+    final c = ReadingSessionController(
+      store: store,
+      recognizer: ScriptedRecognizer(),
+      aligner: ScriptedAligner(),
+      book: bookOf(50),
+      profile: const Profile('a', 'Alex'),
+      clock: clock,
+      onChanged: () {},
+    );
+    final source = TestAudio();
+    await c.start(const WordRange(0, 20), audio: source);
+    expect(c.listening, isFalse);
+    source.send(12000);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(c.listening, isTrue);
+    expect(c.microphoneLevel, greaterThan(.5));
+    await Future<void>.delayed(const Duration(milliseconds: 260));
+    expect(c.microphoneLevel, 0);
+    expect(await store.facts('a', 'b'), isEmpty);
+    await c.finish();
+    expect(c.listening, isFalse);
+    await source.chunks.close();
+  });
+  test('SQLite plan mode snapshot and migration preserve data', () async {
+    await store.close();
+    final old = await databaseFactoryFfi.openDatabase(dbPath);
+    // Simulate the origin project's v2 plan schema without the new mode column.
+    await old.execute('ALTER TABLE plans DROP COLUMN voice_required');
+    await old.execute('PRAGMA user_version=2');
+    await old.close();
+    store = await ReadingStore.open(databaseFactoryFfi, dbPath);
+    final p = DailyPlan(
+      id: 'voice',
+      profile: 'a',
+      edition: 'b',
+      date: '2026-01-01',
+      revision: 1,
+      amount: 10,
+      range: const WordRange(0, 10),
+      unit: GoalUnit.words,
+      created: clock.now(),
+      voiceRequired: true,
+    );
+    await store.assign(p);
+    expect((await store.currentPlan('a', p.date))!.voiceRequired, isTrue);
+    await store.markMeasured('a', 'b', p.date);
+    await store.markPartial('a', 'b', p.date);
+    await store.markMeasured('a', 'b', p.date);
+    expect((await store.measurements('a', 'b'))[p.date], Measurement.partial);
+    expect(await store.measuredDays('a', 'b'), {p.date});
+  });
 }

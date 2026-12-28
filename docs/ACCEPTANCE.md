@@ -1,21 +1,23 @@
-# Current Stage A acceptance
+# Stage A acceptance evidence
 
-Evidence is the executable Flutter tests and recorded renders, not a claim about real speech.
+This is a test ledger against the supplied specification §§13.1 and 14, not a claim about real speech.
 
-| Scope | Status / evidence |
+| Acceptance bucket | Actual evidence and limits |
 |---|---|
-| Flutter source, Android/iOS projects, pinned SDK/dependencies | PASS initial exact PR CI run 52303723469: Android debug/release/demo APK and iOS simulator normal/demo all built; changed-head CI pending |
-| Exact original spec and IDD initialization/import | PASS, CLI installed, six semantic owners; fresh interactive discovery NOT RUN |
-| Two full public-domain narratives, local fonts/licences | PASS, catalog parsing and UI |
-| Real stable reading addresses, manual controls, portrait/tablet/phone | PASS, widget and golden renders |
-| Interactive shader curl | PASS, actual mid-drag golden; physical performance NOT RUN |
-| SQLite restart, duplicate evidence, goal calculations, PIN lockout | PASS, unit/integration-style tests |
-| Production unavailable recognizer, separate synthetic entry and storage namespaces | PASS, source + contract tests |
-| Demo 120+100+80 + 150, late/duplicate/cancellation and dashboards | PASS for tested scripted flows |
-| Real microphone, iOS backup exclusion, Airplane mode on device | NOT RUN; physical device needed |
-| Full Stage A scenario matrix, device accessibility and release signing | NOT RUN exhaustive physical-device matrix and signing; no public release |
-| Real ASR/voice/error research, child validation, mobile benchmarks | DEFERRED TO SPEECH LAB |
+| Complete Flutter source, Android/iOS builds, dependencies | PASS at PR head 9a03575 (CI run 52306406631): Android normal debug/release/demo APK and iOS simulator normal/demo compiled. Latest changes require the new exact-head CI. APK workflow artifacts are separate. |
+| Original requirements, IDD | PASS: exact supplied source preserved, official CLI plugin 2.0.120 installed, six intent owners imported; fresh interactive discovery NOT RUN. |
+| Catalog and design | PASS: two complete PD works, versioned words, local licensed fonts, original cover/illustrations and attribution. Real golden renders for library, phone both orientations, tablet portrait/spread, curl, hidden controls, dark/large font, plan before/after, dashboard and synthetic enrollment. Device visual/accessibility/performance checks NOT RUN. |
+| Normalization and alignment cases (§13.1) | PASS: reference RU/EN normalization, ё/е, contractions, numbers, split/merge, stable indices; synthetic partial/final, duplicate, cancellation, late and speaker verdict handling. Scripted fixtures do not establish recognition quality. Exhaustive ambiguous anchor, skipped sentence, unrelated speech, silence and backward-realignment accuracy NOT RUN; production aligner intentionally unavailable. |
+| Reading mechanics | PASS: stable bookmark through viewport changes, real text layout, manually dragged curl with cancellation, reduced-motion edge navigation, no persistent chrome; goal completion leaves bookmark unchanged. No actual device animation benchmark or screen-reader session. |
+| SQLite and statistics | PASS: duplicate/day/book/profile isolation, restart, voice-independent coverage, late mismatch, error and correction, persisted plan revision/mode, audio sample midnight and explicit gap, reset; actual dashboard uses persisted evidence. Exhaustive timezone travel, 7/30-day view interaction and all empty/completed dashboard golden permutations NOT RUN. |
+| Daily plan policy | PASS: word/page/chapter/range calculations, bounded stable ranges, reference threshold/gap/voice policy, manual confirmation without invented facts, 120+100+80 across restart then 150 further words, replace and no automatic next-day goal; actual demo visuals of partial/completion and listening-wave active/quiet/stopped. Exhaustive UI combinations of creating/editing all goal types, historical delayed final notifications and every pending/zero/unknown golden NOT RUN. |
+| Ordinary and demo boundaries | PASS: typed unavailable adapters make no facts; distinct normal/demo entry points and database/secure-store namespace; ordinary reader works and manual confirmation is independent of evidence. Demo voice and recognition are synthetic scripted fixtures. Real packaged device permissions, backup exclusion, Airplane mode and separate install/restart NOT RUN. |
+| Audio and contract | PASS: deterministic synthetic PCM gap and RMS input-level silence/stop, session generation/cancellation, duplicate and late final, voice interval contract. Real dev mic source requests PCM16/16 kHz/mono, reports permission/level and does not store audio or create evidence. Native hardware format, permission revocation/interruption and sustained bounded-queue stress NOT RUN. |
+| Privacy | PASS: PIN rate limits and reset tested; local secure-storage adapter, consent/revocation and synthetic enrollment exercised in widgets. Device OS keychain/backup behavior and hardware microphone NOT RUN. |
+| Integration | PASS via executable store/controller and Flutter widget flows (assignment → scripted reading → restart → completion → dashboard; voice enrollment/revocation; responsive reader). Device integration test source supplied; NOT RUN on physical devices. |
+| Documentation and demonstration (§14) | PASS: README commands, architecture/integration, future model manifest, original spec and intent owners, source/licence register, golden screenshots and actual Flutter pointer-frame video. No Python or models required to build. |
+| Speech Lab (§13.2) | DEFERRED: actual ASR, production alignment, speaker biometrics, error calibration, pilot, real latency/RTF/FPS/RAM/battery and model selection. No fabricated performance or child recordings. |
 
-No model weight, real record, or unverifiable success included. The Stage A code provides functional flows and typed adapters, but absence of real devices and exhaustive acceptance tests remains visible.
+The product flows are functional, not a scaffold. The unrun exhaustive matrix and real-device checks remain explicit release gates; simulator builds do not imply signed iPhone installation. The chosen default reader is immersive and manually navigated; speech controls appear on demand, without invented coverage.
 
-Local tests: 16 passing (plus optional capture test when requested), golden render confirmation, no analyzer errors/warnings; Flutter 3.50.4 emits informational SDK Material API deprecations. We intentionally use the pinned SDK Material library consistent with paper_curl; migrate to the extracted library when the graphics dependency follows. Device integration test exists in integration_test/reading_app_test.dart; NOT RUN on physical devices.
+Local: 20 executable tests (including multi-scenario widget tests), one opt-in capture test; golden tests compare the actual Flutter entry UI. Analyzer has no errors/warnings, informational SDK Material API deprecations only. Pinned Flutter 3.50.4 is compatible with the selected paper_curl graphics package.

@@ -2,6 +2,39 @@ import 'package:flutter/material.dart';
 
 import '../domain/book.dart';
 
+/// Shared reader geometry: phones in landscape remain a single readable page.
+class ReaderGeometry {
+  final bool spread;
+  final double margin;
+  final LayoutSpec spec;
+  ReaderGeometry._(this.spread, this.margin, this.spec);
+  factory ReaderGeometry.forViewport(
+    Size viewport,
+    double fontSize,
+    TextScaler textScaler,
+  ) {
+    final spread =
+        viewport.width >= 760 &&
+        viewport.height >= 500 &&
+        viewport.width > viewport.height * 1.1;
+    final margin = spread
+        ? 36.0
+        : viewport.width < 500
+        ? 22.0
+        : ((viewport.width - 620) / 2).clamp(40.0, 170.0);
+    return ReaderGeometry._(
+      spread,
+      margin,
+      LayoutSpec(
+        (spread ? viewport.width / 2 : viewport.width) - margin * 2,
+        (viewport.height - 82).clamp(90.0, 2000.0),
+        fontSize,
+        textScaler.scale(fontSize) / fontSize,
+      ),
+    );
+  }
+}
+
 class TextPaginator implements BookPaginator {
   final String fontFamily;
   const TextPaginator({this.fontFamily = 'StorySerif'});
@@ -23,7 +56,7 @@ class TextPaginator implements BookPaginator {
       final chapter = book.chapters[book.words[start].chapter];
       final chapterEnd = chapter.range.end;
       final availableHeight =
-          spec.height - (start == chapter.range.start ? 38 : 0);
+          spec.height - (start == chapter.range.start ? 88 : 0);
       var lo = start + 1, hi = chapterEnd.clamp(start + 1, start + 600);
       // Find maximum fitting range with exact text metrics, never split words.
       while (lo < hi) {
@@ -44,6 +77,6 @@ class TextPaginator implements BookPaginator {
       if (result.length % 24 == 0) await Future<void>.delayed(Duration.zero);
     }
     painter.dispose();
-    return PageLayout(result);
+    return PageLayout(result, spec: spec);
   }
 }

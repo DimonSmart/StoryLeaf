@@ -93,7 +93,7 @@ class DailyPlan {
   final CompletionKind? kind;
   final DateTime created;
   final DateTime? completed;
-  final bool acknowledged;
+  final bool acknowledged, voiceRequired;
   const DailyPlan({
     required this.id,
     required this.profile,
@@ -108,6 +108,7 @@ class DailyPlan {
     this.kind,
     this.completed,
     this.acknowledged = false,
+    this.voiceRequired = false,
   });
   DailyPlan change({
     PlanStatus? status,
@@ -128,6 +129,7 @@ class DailyPlan {
     kind: kind ?? this.kind,
     completed: completed ?? this.completed,
     acknowledged: acknowledged ?? this.acknowledged,
+    voiceRequired: voiceRequired,
   );
 }
 

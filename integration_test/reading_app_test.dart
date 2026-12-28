@@ -7,6 +7,7 @@ import 'package:storyleaf/application/app_model.dart';
 import 'package:storyleaf/infrastructure/adapters.dart';
 import 'package:storyleaf/infrastructure/store.dart';
 import 'package:storyleaf/presentation/story_app.dart';
+import 'package:storyleaf/presentation/reader.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -34,6 +35,8 @@ void main() {
     await tester.tap(find.text('Филипок').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Read'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getCenter(find.byType(ReaderScreen)));
     await tester.pumpAndSettle();
     expect(
       find.textContaining('Recognition currently unavailable'),

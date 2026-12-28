@@ -10,6 +10,7 @@ import 'package:storyleaf/domain/reading.dart';
 import 'package:storyleaf/infrastructure/store.dart';
 import 'package:storyleaf/presentation/story_app.dart';
 import 'package:storyleaf/presentation/reader.dart';
+import 'package:storyleaf/presentation/listening_wave.dart';
 
 import 'widget_test.dart' show MemoryVoice;
 import 'store_session_test.dart' show FakeClock;
@@ -71,10 +72,45 @@ void main() {
     await tester.pumpWidget(screen(ReaderScreen(m, m.books.last)));
     await tester.pumpAndSettle();
     expect(m.planFor(m.books.last)!.status, PlanStatus.active);
+    expect(find.byType(ListeningWave), findsOneWidget);
+    expect(
+      tester
+          .widget<Container>(find.byKey(const ValueKey('wave-bar-4')))
+          .constraints!
+          .maxHeight,
+      3,
+    );
+    m.demoPlaying = true; // Explicit synthetic speech activity.
+    await tester.pump(const Duration(milliseconds: 90));
+    await tester.pump(const Duration(milliseconds: 90));
+    await expectLater(
+      find.byType(ReaderScreen),
+      matchesGoldenFile('goldens/demo-listening.png'),
+    );
+    expect(
+      tester
+          .widget<Container>(find.byKey(const ValueKey('wave-bar-4')))
+          .constraints!
+          .maxHeight,
+      greaterThan(3),
+    );
+    m.demoPlaying = false;
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
     await expectLater(
       find.byType(ReaderScreen),
       matchesGoldenFile('goldens/demo-goal-before.png'),
     );
+    await tester.tapAt(const Offset(512, 384));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(ReaderScreen),
+      matchesGoldenFile('goldens/demo-goal-overlay.png'),
+    );
+    await tester.tap(find.byTooltip('Hide controls'));
+    await tester.pumpAndSettle();
+    final initialBookmark = m.bookmarks[m.books.last.id] ?? 0;
+
     await tester.runAsync(() async {
       await m.playDemo(m.books.last, '100', const WordRange(0, 50));
       await m.playDemo(m.books.last, '80', const WordRange(0, 50));
@@ -82,6 +118,10 @@ void main() {
     });
     await tester.pumpAndSettle();
     expect(m.planFor(m.books.last)!.status, PlanStatus.completed);
+    expect(find.byType(ListeningWave), findsNothing);
+    expect(m.bookmarks[m.books.last.id] ?? 0, initialBookmark);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
     await expectLater(
       find.byType(ReaderScreen),
       matchesGoldenFile('goldens/demo-goal-complete.png'),
@@ -92,6 +132,20 @@ void main() {
       find.byType(ParentScreen),
       matchesGoldenFile('goldens/parent-dashboard.png'),
     );
+    await tester.runAsync(() async {
+      await m.setVoice(true);
+      await m.enrollDemo();
+    });
+    await tester.pumpWidget(screen(PrivacyScreen(m)));
+    await tester.pumpAndSettle();
+    expect(find.text('Synthetic template ready'), findsOneWidget);
+    await expectLater(
+      find.byType(PrivacyScreen),
+      matchesGoldenFile('goldens/voice-enrollment.png'),
+    );
+    await tester.runAsync(() => m.setVoice(false));
+    await tester.pumpAndSettle();
+    expect(find.text('No demo template'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(milliseconds: 100));

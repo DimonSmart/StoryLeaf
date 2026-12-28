@@ -124,3 +124,35 @@ class _DemoSpeaker implements SpeakerSession {
   @override
   Future<void> cancel() async {}
 }
+
+/// Finite PCM fixture, no real microphone, deterministic shared sample clock.
+class SyntheticAudioSource implements AudioSource {
+  final int frames;
+  final int? gapAt;
+  bool _running = false;
+  SyntheticAudioSource({this.frames = 6, this.gapAt});
+  @override
+  Stream<AudioChunk> start(AudioConfig config) async* {
+    if (_running) throw StateError('Already running');
+    _running = true;
+    final size = config.sampleRate ~/ 50;
+    try {
+      for (var i = 0; i < frames && _running; i++) {
+        yield AudioChunk(
+          config,
+          i * size,
+          i == gapAt ? Int16List(0) : Int16List(size),
+          gap: i == gapAt,
+          lostSamples: i == gapAt ? size : null,
+        );
+      }
+    } finally {
+      _running = false;
+    }
+  }
+
+  @override
+  Future<void> stop() async {
+    _running = false;
+  }
+}

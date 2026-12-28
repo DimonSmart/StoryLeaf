@@ -181,4 +181,26 @@ void main() {
     );
     expect(c.words.length, 288);
   });
+
+  test('reference split/merge and contractions/numbers are deterministic', () {
+    expect(spokenForms('DON’T', BookLanguage.en), [
+      ["don't"],
+      ['do', 'not'],
+    ]);
+    expect(spokenForms('twenty-one', BookLanguage.en), [
+      ['twenty-one'],
+      ['twenty', 'one'],
+    ]);
+    expect(spokenForms('2', BookLanguage.ru), [
+      ['2'],
+      ['два'],
+    ]);
+    expect(normalizeWord('ЁЖ', BookLanguage.ru), 'еж');
+    final b = bookOf(500);
+    expect(goalRange(b, 10, GoalUnit.range, 1, end: 30).length, 20);
+    expect(
+      () => goalRange(b, 10, GoalUnit.range, 1, end: 10),
+      throwsArgumentError,
+    );
+  });
 }

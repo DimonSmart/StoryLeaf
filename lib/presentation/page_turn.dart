@@ -10,7 +10,7 @@ class PageTurnView extends StatelessWidget {
   final Object pageKey;
   final Color paperColor;
   final void Function(int delta) onTurn;
-  final VoidCallback? onTap;
+  final GestureTapUpCallback? onTapUp;
   const PageTurnView({
     super.key,
     required this.current,
@@ -21,7 +21,7 @@ class PageTurnView extends StatelessWidget {
     required this.pageKey,
     required this.paperColor,
     required this.onTurn,
-    this.onTap,
+    this.onTapUp,
   });
 
   @override
@@ -31,7 +31,7 @@ class PageTurnView extends StatelessWidget {
     if (reduced) {
       return _ReducedTurn(
         current: current,
-        onTap: onTap,
+        onTapUp: onTapUp,
         onTurn: (delta) {
           if ((delta > 0 && next != null) || (delta < 0 && previous != null)) {
             onTurn(delta);
@@ -40,7 +40,7 @@ class PageTurnView extends StatelessWidget {
       );
     }
     return GestureDetector(
-      onTap: onTap,
+      onTapUp: onTapUp,
       child: curl.PageCurlView(
         key: ValueKey(pageKey),
         initialPage: initial,
@@ -64,9 +64,13 @@ class PageTurnView extends StatelessWidget {
 
 class _ReducedTurn extends StatefulWidget {
   final Widget current;
-  final VoidCallback? onTap;
+  final GestureTapUpCallback? onTapUp;
   final void Function(int) onTurn;
-  const _ReducedTurn({required this.current, this.onTap, required this.onTurn});
+  const _ReducedTurn({
+    required this.current,
+    this.onTapUp,
+    required this.onTurn,
+  });
   @override
   State<_ReducedTurn> createState() => _ReducedTurnState();
 }
@@ -76,7 +80,7 @@ class _ReducedTurnState extends State<_ReducedTurn> {
   @override
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
-    onTap: widget.onTap,
+    onTapUp: widget.onTapUp,
     onHorizontalDragStart: (_) => dx = 0,
     onHorizontalDragUpdate: (event) => dx += event.delta.dx,
     onHorizontalDragEnd: (event) {

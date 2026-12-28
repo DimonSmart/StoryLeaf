@@ -48,6 +48,33 @@ class ReadingSessionController {
   Future<void> _queue = Future.value();
   int _generation = 0;
   bool get active => _active;
+  final _levelClock = Stopwatch();
+  double _pcmLevel = 0;
+  bool _receivingAudio = false;
+  bool get listening => active && _receivingAudio;
+  // Only for the visual microphone indicator; not recognition or evidence.
+  double get microphoneLevel =>
+      listening && _levelClock.elapsedMilliseconds < 250 ? _pcmLevel : 0;
+  void _updateAudioLevel(AudioChunk chunk) {
+    if (chunk.gap || chunk.pcm.isEmpty) return;
+    if (!_receivingAudio) {
+      _receivingAudio = true;
+      onChanged();
+    }
+    if (_levelClock.isRunning && _levelClock.elapsedMilliseconds < 80) return;
+    var squares = 0.0;
+    for (final sample in chunk.pcm) {
+      final normalized = sample / 32768.0;
+      squares += normalized * normalized;
+    }
+    final rms = sqrt(squares / chunk.pcm.length);
+    final target = ((rms - .012) * 6).clamp(0.0, 1.0);
+    _pcmLevel = _pcmLevel * .28 + target * .72;
+    _levelClock
+      ..reset()
+      ..start();
+  }
+
   Set<int> provisional = {};
   int? position;
   String? error;
@@ -67,6 +94,10 @@ class ReadingSessionController {
     }
     _generation++;
     _audioQueued = 0;
+    _pcmLevel = 0;
+    _receivingAudio = false;
+    _levelClock.stop();
+    _levelClock.reset();
     _gaps.clear();
     _voiceUnavailable = false;
     final now = clock.now();
@@ -124,6 +155,7 @@ class ReadingSessionController {
               // Bound the number of queued PCM chunks. Dropped samples are
               // explicit gaps and therefore not eligible for evidence.
               if (!_valid(chunk.config)) return;
+              _updateAudioLevel(chunk);
               if (chunk.gap || _audioQueued >= 64) {
                 _gaps.add(SampleInterval(chunk.startSample, chunk.endSample));
                 return;
@@ -270,7 +302,7 @@ class ReadingSessionController {
             book,
             p.range,
             coverage,
-            voiceRequired: profile.voiceRequired,
+            voiceRequired: p.voiceRequired,
             available: true,
           ),
         ) ==
@@ -278,7 +310,7 @@ class ReadingSessionController {
       await store.updatePlan(
         p.change(
           status: PlanStatus.completed,
-          kind: profile.voiceRequired
+          kind: p.voiceRequired
               ? CompletionKind.automatic
               : CompletionKind.textOnly,
           completed: clock.now().toUtc(),
@@ -290,6 +322,8 @@ class ReadingSessionController {
   void setVisibleRange(WordRange range) => _alignment?.setVisibleRange(range);
   Future<void> finish() async {
     if (!_active) return;
+    _receivingAudio = false;
+    onChanged();
     await _source?.stop();
     await _audio?.cancel();
     await _queue;
@@ -300,6 +334,12 @@ class ReadingSessionController {
     await _persist(finalUpdate.facts);
     await _recognition?.cancel();
     await _speakerUpdates?.cancel();
+    if (_gaps.isNotEmpty)
+      await store.markPartial(
+        profile.id,
+        book.id,
+        LocalDay.fromUtcOffset(_startedAt!, _captureOffset).date,
+      );
     await store.endSession(_config!.sessionId, clock.now(), cancelled: false);
     _active = false;
     provisional = {};
@@ -317,6 +357,11 @@ class ReadingSessionController {
     await _speakerUpdates?.cancel();
     await _speaker?.cancel();
     await _alignment?.cancel();
+    await store.markPartial(
+      profile.id,
+      book.id,
+      LocalDay.fromUtcOffset(_startedAt!, _captureOffset).date,
+    );
     await store.endSession(_config!.sessionId, clock.now(), cancelled: true);
     provisional = {};
     onChanged();

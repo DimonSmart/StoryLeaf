@@ -115,6 +115,58 @@ String normalizeWord(String word, BookLanguage language) {
   return normalized.replaceAll(RegExp(r"[^\p{L}\p{N}'\-]", unicode: true), '');
 }
 
+/// Small deterministic normalization fixtures, not a calibrated aligner.
+/// A display token can be spoken as more than one token.
+List<List<String>> spokenForms(String text, BookLanguage language) {
+  final n = normalizeWord(text, language);
+  final result = <List<String>>[
+    [n],
+  ];
+  if (n.contains('-')) result.add(n.split('-'));
+  if (language == BookLanguage.en) {
+    final variants = {
+      "don't": "do not",
+      "can't": "can not",
+      "I'm".toLowerCase(): "i am",
+      "it's": "it is",
+      "we're": "we are",
+    };
+    if (variants.containsKey(n)) result.add(variants[n]!.split(' '));
+  }
+  final number = int.tryParse(n);
+  if (number != null && number >= 0 && number <= 10) {
+    final names = language == BookLanguage.ru
+        ? [
+            'ноль',
+            'один',
+            'два',
+            'три',
+            'четыре',
+            'пять',
+            'шесть',
+            'семь',
+            'восемь',
+            'девять',
+            'десять',
+          ]
+        : [
+            'zero',
+            'one',
+            'two',
+            'three',
+            'four',
+            'five',
+            'six',
+            'seven',
+            'eight',
+            'nine',
+            'ten',
+          ];
+    if (language != BookLanguage.es) result.add([names[number]]);
+  }
+  return result;
+}
+
 class LayoutSpec {
   final double width, height, fontSize, scale;
   const LayoutSpec(this.width, this.height, this.fontSize, this.scale);
@@ -122,7 +174,11 @@ class LayoutSpec {
 
 class PageLayout {
   final List<WordRange> pages;
-  const PageLayout(this.pages);
+  final LayoutSpec? spec;
+  const PageLayout(this.pages, {this.spec});
+  String get version => spec == null
+      ? "fixture"
+      : "${spec!.width.round()}:${spec!.height.round()}:${spec!.fontSize}:${spec!.scale}";
   int pageFor(int word) {
     var low = 0, high = pages.length - 1;
     while (low < high) {

@@ -40,10 +40,13 @@ class StoryModel extends ChangeNotifier {
   MicrophoneSource? _microphone;
   final Map<String, List<WordEvidence>> evidence = {};
   final Map<String, Set<String>> measured = {}, measuredErrors = {};
+  final Map<String, Map<String, Measurement>> measurementStates = {},
+      errorStates = {};
   DailyPlan? current;
   List<DailyPlan> history = [];
   List<Map<String, Object?>> sessionHistory = [];
   ReadingSessionController? session;
+  bool demoPlaying = false;
   StoryModel({
     required this.store,
     required this.templates,
@@ -84,40 +87,38 @@ class StoryModel extends ChangeNotifier {
         bookmarks[b.id] = await store.bookmark(p.id, b.id);
         evidence[b.id] = await store.facts(p.id, b.id);
         measured[b.id] = await store.measuredDays(p.id, b.id);
+        measurementStates[b.id] = await store.measurements(p.id, b.id);
+        errorStates[b.id] = await store.measurements(p.id, b.id, errors: true);
         measuredErrors[b.id] = await store.measuredDays(
           p.id,
           b.id,
           errors: true,
         );
       }
-      current = await store.currentPlan(p.id, today);
-      final goal = current;
-      if (goal != null && goal.status == PlanStatus.active && policy != null) {
-        final selected = books
-            .where((book) => book.id == goal.edition)
-            .firstOrNull;
-        if (selected != null &&
-            policy!.evaluate(
-                  CompletionInput(
-                    selected,
-                    goal.range,
-                    coverage(selected, day: today),
-                    voiceRequired: p.voiceRequired,
-                    available: true,
-                  ),
-                ) ==
-                CompletionDecision.reached) {
-          current = goal.change(
-            status: PlanStatus.completed,
-            kind: p.voiceRequired
-                ? CompletionKind.automatic
-                : CompletionKind.textOnly,
-            completed: clock.now().toUtc(),
-          );
-          await store.updatePlan(current!);
-        }
-      }
       history = await store.plans(p.id);
+      if (policy != null) {
+        for (final goal in history.where(
+          (plan) => plan.status == PlanStatus.active,
+        )) {
+          final selected = books
+              .where((book) => book.id == goal.edition)
+              .firstOrNull;
+          if (selected != null &&
+              planDecision(selected, goal) == CompletionDecision.reached) {
+            await store.updatePlan(
+              goal.change(
+                status: PlanStatus.completed,
+                kind: goal.voiceRequired
+                    ? CompletionKind.automatic
+                    : CompletionKind.textOnly,
+                completed: clock.now().toUtc(),
+              ),
+            );
+          }
+        }
+        history = await store.plans(p.id);
+      }
+      current = await store.currentPlan(p.id, today);
       sessionHistory = await store.sessions(p.id);
     }
     notifyListeners();
@@ -143,7 +144,7 @@ class StoryModel extends ChangeNotifier {
             book,
             plan.range,
             coverage(book, day: plan.date),
-            voiceRequired: profile?.voiceRequired ?? false,
+            voiceRequired: plan.voiceRequired,
             available: true,
           ),
         ) ??
@@ -224,33 +225,10 @@ class StoryModel extends ChangeNotifier {
         range: range,
         unit: unit,
         created: now.toUtc(),
+        voiceRequired: profile!.voiceRequired,
       ),
     );
     await refresh();
-    if (policy != null) {
-      final p = current!;
-      if (policy!.evaluate(
-            CompletionInput(
-              b,
-              p.range,
-              coverage(b, day: today),
-              voiceRequired: profile!.voiceRequired,
-              available: true,
-            ),
-          ) ==
-          CompletionDecision.reached) {
-        await store.updatePlan(
-          p.change(
-            status: PlanStatus.completed,
-            kind: profile!.voiceRequired
-                ? CompletionKind.automatic
-                : CompletionKind.textOnly,
-            completed: now.toUtc(),
-          ),
-        );
-        await refresh();
-      }
-    }
   }
 
   Future<void> confirm(DailyPlan p) async {
@@ -326,6 +304,8 @@ class StoryModel extends ChangeNotifier {
     evidence.clear();
     measured.clear();
     measuredErrors.clear();
+    measurementStates.clear();
+    errorStates.clear();
     notifyListeners();
   }
 
@@ -378,8 +358,14 @@ class StoryModel extends ChangeNotifier {
       await startReading(b, visible);
     }
     if (session != null) {
-      await demoAction!(session!, scenario, visible);
-      await refresh();
+      demoPlaying = true;
+      try {
+        await demoAction!(session!, scenario, visible);
+        await refresh();
+      } finally {
+        demoPlaying = false;
+        notifyListeners();
+      }
     }
   }
 }

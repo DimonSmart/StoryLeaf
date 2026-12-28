@@ -7,6 +7,8 @@ import 'package:storyleaf/infrastructure/adapters.dart';
 import 'package:storyleaf/infrastructure/store.dart';
 import 'package:storyleaf/presentation/story_app.dart';
 import 'package:storyleaf/presentation/reader.dart';
+import 'package:storyleaf/presentation/listening_wave.dart';
+import 'package:storyleaf/domain/book.dart';
 
 import 'widget_test.dart' show MemoryVoice;
 
@@ -62,12 +64,19 @@ void main() {
       theme: ThemeData(
         fontFamily: 'StorySans',
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff416b53)),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xff416b53),
+          brightness: m.palette == 'dark' ? Brightness.dark : Brightness.light,
+        ),
       ),
       home: ReaderScreen(m, b),
     );
     await tester.pumpWidget(reader());
     await tester.pumpAndSettle();
+    expect(find.byType(ListeningWave), findsNothing);
+    await tester.runAsync(() => m.startReading(b, const WordRange(0, 4)));
+    await tester.pumpAndSettle();
+    expect(find.byType(ListeningWave), findsNothing);
     await expectLater(
       find.byType(ReaderScreen),
       matchesGoldenFile('goldens/reader-landscape.png'),
@@ -99,6 +108,40 @@ void main() {
       find.byType(ReaderScreen),
       matchesGoldenFile('goldens/reader-phone.png'),
     );
+    tester.view.physicalSize = const Size(844, 390);
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(ReaderScreen),
+      matchesGoldenFile('goldens/reader-phone-landscape.png'),
+    );
+    tester.view.physicalSize = const Size(1024, 768);
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(512, 384));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(ReaderScreen),
+      matchesGoldenFile('goldens/reader-controls.png'),
+    );
+    await tester.tap(find.byTooltip('Hide controls'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Next page'), findsNothing);
+
+    await tester.runAsync(
+      () => m.settings(palette: 'dark', font: 28, reduced: true),
+    );
+    await tester.pumpWidget(reader());
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(ReaderScreen),
+      matchesGoldenFile('goldens/reader-large-dark.png'),
+    );
+    final anchor = m.bookmarks[b.id] ?? 0;
+    await tester.tapAt(const Offset(1000, 384));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    expect(m.bookmarks[b.id] ?? 0, greaterThan(anchor));
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(store.close);
   });

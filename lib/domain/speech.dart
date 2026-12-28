@@ -29,8 +29,16 @@ class AudioChunk {
   final int startSample;
   final Int16List pcm;
   final bool gap;
-  const AudioChunk(this.config, this.startSample, this.pcm, {this.gap = false});
-  int get endSample => startSample + pcm.length;
+  final int? lostSamples;
+  const AudioChunk(
+    this.config,
+    this.startSample,
+    this.pcm, {
+    this.gap = false,
+    this.lostSamples,
+  });
+  int get sampleCount => gap ? (lostSamples ?? pcm.length) : pcm.length;
+  int get endSample => startSample + sampleCount;
 }
 
 abstract interface class AudioSource {

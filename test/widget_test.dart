@@ -54,11 +54,20 @@ void main() {
     expect(find.text('Филипок'), findsWidgets);
     await tester.pumpWidget(MaterialApp(home: ReaderScreen(m, m.books.last)));
     await tester.pumpAndSettle();
+    expect(find.byTooltip('Exit reading'), findsOneWidget);
+    expect(find.byTooltip('Next page'), findsNothing);
+    expect(
+      find.textContaining('Recognition currently unavailable'),
+      findsNothing,
+    );
+    await tester.tapAt(const Offset(512, 384));
+    await tester.pumpAndSettle();
     expect(find.byTooltip('Next page'), findsOneWidget);
     expect(
       find.textContaining('Recognition currently unavailable'),
       findsOneWidget,
     );
+
     final before = m.coverage(m.books.last).words.length;
     final next = find.byWidgetPredicate(
       (w) => w is IconButton && w.tooltip == 'Next page',

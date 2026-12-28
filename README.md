@@ -15,7 +15,7 @@ StoryLeaf is an offline, tablet-first illustrated reading companion, with a quie
 This is **Stage A**, a functional local reader and parent workflow. Automated speech measurement and real voice verification await independently tested Speech Lab adapters. The ordinary build never produces simulated evidence. The separately launched demo is marked **synthetic**, stores its own SQLite database and keychain namespace, and demonstrates the same evidence processing with scripted inputs. It does not measure a child's reading.
 
 - Two complete books: *The Adventures of Tom Sawyer* (English) and *Филипок* (Russian).
-- Local bookmarks, font and paper themes, manual GPU page curl, optional reduced movement.
+- Local bookmarks, font and paper themes, manual GPU page curl, optional reduced movement. Nearly full-screen paper with a tiny exit; tap in the middle to reveal settings and reading controls. A miniature wave appears only while explicitly listening.
 - Parent PIN, daily word/page/chapter/range goals, manual parent confirmation, date-scoped progress and analytics.
 - No account, server, ads or cloud; no recorded voice.
 
@@ -51,7 +51,7 @@ The developer-only microphone level screen can be enabled in the ordinary build 
 
 ## Demo walkthrough
 
-Create a local synthetic nickname and PIN; open parent area, assign a goal of 300 words to Filipok or Tom Sawyer. Open the book; the flask menu runs scripted 120 → 100 → 80 word events, with pause or restart between runs if desired. Add 150 beyond the goal in Tom Sawyer. See real stored facts in the parent dashboard. Additional actions illustrate partial/final, duplicate delivery, repeated words, a skipped word, estimated reading error and mismatching/pending voice. Voice consent and synthetic enrollment live in parent privacy settings. The demo has no ordinary-build setting that turns on fake facts.
+Create a local synthetic nickname and PIN; open parent area, assign a goal of 300 words to Filipok or Tom Sawyer. Open the book; tap the middle of the page, then the flask menu runs scripted 120 → 100 → 80 word events, with pause or restart between runs if desired. Add 150 beyond the goal in Tom Sawyer. See real stored facts in the parent dashboard. Additional actions illustrate partial/final, duplicate delivery, repeated words, a skipped word, estimated reading error and mismatching/pending voice. Voice consent and synthetic enrollment live in parent privacy settings. The demo has no ordinary-build setting that turns on fake facts.
 
 [Architecture](docs/ARCHITECTURE.md) · [Adapter integration](docs/INTEGRATION.md) · [Visual study](docs/READER-DESIGN.md) · [Acceptance](docs/ACCEPTANCE.md) · [IDD](.idd/intent/INDEX.md) · [Sources and licenses](assets/books/SOURCES.md).
 
@@ -59,4 +59,4 @@ The original requirements are preserved in [StoryLeaf-App-Spec-v2.0.md](docs/Sto
 
 Android APKs are retained separately in the verification workflow artifact. iOS simulator builds do not imply iPhone provisioning or signed device installation.
 
-[9-second UI demonstration](docs/storyleaf-demo.mp4) (actual headless Flutter curl frames and separate synthetic plan states; no audio). Reproduce the curl capture with `tools/render_demo.sh`.
+[11-second UI demonstration](docs/storyleaf-demo.mp4) (actual headless Flutter curl frames and separate synthetic plan states; no audio). Reproduce the curl capture with `tools/render_demo.sh`.
