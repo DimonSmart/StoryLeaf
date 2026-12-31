@@ -49,3 +49,7 @@ app.*.map.json
 
 # Reproducible intermediate demonstration frames.
 test/capture/
+
+# Private Speech Lab audio and participant metadata.
+/experiments/speech-lab/recordings/*
+!/experiments/speech-lab/recordings/README.md
