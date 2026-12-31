@@ -231,6 +231,8 @@ def main():
     parser.add_argument("--model-dir", type=Path, required=True, help="Local model directory, already downloaded")
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--negative-controls", action="store_true",
+                        help="Also test an incomplete prefix and a long middle omission from the first audio")
     args = parser.parse_args()
     if args.threads < 1:
         parser.error("--threads must be positive")
@@ -282,6 +284,31 @@ def main():
         save()
         print(path.name, f"{duration:.2f}s audio; {inference:.2f}s inference; RTF {item['rtf']:.3f}", score, flush=True)
         print(item["hypothesis_not_gold"], flush=True)
+
+    if args.negative_controls:
+        import numpy as np
+        source, _ = sources[0]
+        pcm = decode_pcm(source)
+        duration = len(pcm) / 16000
+        out["negative_controls"] = []
+        derived = [
+            ("prefix_75_percent", pcm[:int(len(pcm) * .75)], "retain first 75% of source"),
+            ("omit_middle_20_percent", np.concatenate([pcm[:int(len(pcm) * .4)], pcm[int(len(pcm) * .6):]]),
+             "remove central 20% of source"),
+        ]
+        for label, sample, transformation in derived:
+            start = time.perf_counter()
+            text, _, _ = decode(sample)
+            elapsed = time.perf_counter() - start
+            hyp = words(text)
+            ops = align(reference, hyp)
+            result = {"control": label, "source_file": source.name, "source_sha256": file_sha(source),
+                      "source_seconds": duration, "transformation": transformation, "audio_seconds": len(sample) / 16000,
+                      "inference_seconds": elapsed, "hypothesis_not_gold": text.strip(),
+                      "book_alignment": metrics(reference, hyp, ops), "completion_policy_v0": completion(reference, ops)}
+            out["negative_controls"].append(result)
+            save()
+            print(label, result["completion_policy_v0"], flush=True)
 
 
 if __name__ == "__main__":

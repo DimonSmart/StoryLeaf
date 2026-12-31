@@ -1,4 +1,6 @@
 import unittest
+import json
+from pathlib import Path
 from check_inputs import load_reference, speaker_for_stem
 from run_experiment import align, completion, metrics, progress, words, token_word_times
 
@@ -47,6 +49,23 @@ class SpeechLabTests(unittest.TestCase):
                               ('jump to end', ref[:30] + ref[-10:])]:
             with self.subTest(label=label):
                 self.assertFalse(completion(ref, align(ref, spoken))['completed'])
+
+    def test_recorded_experiment_acceptance(self):
+        _, text, _ = load_reference()
+        ref = words(text)
+        summary = json.loads((Path(__file__).parent / 'results' / 'first-run.json').read_text(encoding='utf-8'))
+        for run in summary['runs']:
+            self.assertEqual(len(run['takes']), 2)
+            for take in run['takes']:
+                with self.subTest(model=run['backend'], recording=take['file']):
+                    hyp = words(take['hypothesis_not_gold'])
+                    ops = align(ref, hyp)
+                    self.assertTrue(completion(ref, ops)['completed'])
+                    self.assertEqual(completion(ref, ops)['assignment_words_credited'], 143)
+                    self.assertEqual(metrics(ref, hyp, ops), take['book_alignment'])
+            for control in run.get('negative_controls', []):
+                with self.subTest(control=control['control']):
+                    self.assertFalse(completion(ref, align(ref, words(control['hypothesis_not_gold'])))['completed'])
 
     def test_timestamps_reconstruct(self):
         self.assertEqual(token_word_times('One two.', ['▁One', '▁t', 'wo', '.'], [0.1, 0.2, 0.3, 0.4]), [0.1, 0.3])

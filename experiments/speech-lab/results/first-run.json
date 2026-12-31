@@ -1,0 +1,1729 @@
+{
+  "source_git_commit": "18e5ebf342373ba30a689826bc17972458aac81e",
+  "parakeet_model_archive_sha256": "45894326b0394a80b928be7f80dad937e94275acd0ebbd8de356c95f4d539f9d",
+  "gold_transcription_available": false,
+  "speaker_count": 1,
+  "runs": [
+    {
+      "backend": "parakeet",
+      "package": "1.13.4",
+      "model": "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8",
+      "threads": 4,
+      "model_init_seconds": 2.831385054000009,
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "reference": "tom-sawyer-en-001",
+      "reference_sha256": "dd65575f8f86e9293f76207fa8980947fe6c8d93659579e9898d205526668d86",
+      "model_file_sha256": {
+        "README.md": "e17f8ee93f912ce4c55258d89d2d224d2a4a1c725b0317b857aedbb5b0efa1a8",
+        "bpe.vocab": "41d5e71b3591642eff088151efd7acd4e750124cc0054c8ba9fa3245187a4804",
+        "decoder.int8.onnx": "0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5",
+        "encoder.int8.onnx": "d3b34b1c10a55f1346d8d7d9ab20e162ecda65dc128c3eb46cc80580d5e126ec",
+        "encoder.int8.weights": "20ae5418d9d0a91e0ebe711d1c308dc01b63995aa7e46da42ab2b4e53106e98f",
+        "joiner.int8.onnx": "cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98",
+        "ort.config": "50e7833bd35c72db4196a611dfa432ad0446a7c2fa06dbaa93b6d4ae2c864b14",
+        "tokens.txt": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"
+      },
+      "warning": "Hypotheses and book alignment are not verified spoken transcripts; book edit rate is not ASR WER. Parakeet time estimates are last wordpiece start times, not precise word ends.",
+      "takes": [
+        {
+          "file": "Mike-01-natural.mp3",
+          "speaker": "mike",
+          "audio_sha256": "1b88b55aafc56d8170a7fe7c3b5313c915fab28748e5ccb460432ce98c6b580e",
+          "audio_seconds": 101.544,
+          "audio_decode_seconds": 0.38765809899996384,
+          "inference_seconds": 11.193853214,
+          "rtf": 0.1102364808752856,
+          "hypothesis_not_gold": "The old lady pulled her spec spectacles down and looked over them about the room. She then she then she put them and put them up and looked out under them. She seldom or never looked through them for so small a thing as a boy, they were her state pair the pride of her heart and were built for style, not service she could have seen through a pair of stove lids. Just as well she looked perplexed for a moment and she said not frightly but still loud enough for the furniture to hear. Well I lay if I get hold of you. I'll she did not finish. For this for by this time she was bending down and punching under the bed with the broom and she and so she needed to breathe to punctuate the punches uh with she with uh she rested uh nothin' but the cat. I never did see a bead of that boy.",
+          "book_alignment": {
+            "match": 136,
+            "substitution": 7,
+            "deletion": 0,
+            "insertion": 17,
+            "book_words": 143,
+            "hypothesis_words": 161,
+            "candidate_repeat_words": 5,
+            "candidate_truncated_restarts": 1,
+            "book_edit_rate": 0.16783216783216784,
+            "credited_fraction": 0.951048951048951,
+            "hypothesis_match_fraction": 0.8509316770186336,
+            "book_alignment_f1": 0.8982090775423627,
+            "last_matching_book_position": 143
+          },
+          "completion_policy_v0": {
+            "completed": true,
+            "matched_words": 136,
+            "assignment_words_credited": 143,
+            "coverage_at_least_90_percent": true,
+            "start_anchor": true,
+            "end_anchor": true,
+            "longest_unmatched_run": 2,
+            "max_allowed_unmatched_run": 8
+          },
+          "retrospective_progress": [
+            {
+              "seconds": 10.0,
+              "credited_words": 13,
+              "frontier": 13
+            },
+            {
+              "seconds": 20.0,
+              "credited_words": 23,
+              "frontier": 23
+            },
+            {
+              "seconds": 30.0,
+              "credited_words": 36,
+              "frontier": 36
+            },
+            {
+              "seconds": 40.0,
+              "credited_words": 52,
+              "frontier": 52
+            },
+            {
+              "seconds": 50.0,
+              "credited_words": 67,
+              "frontier": 67
+            },
+            {
+              "seconds": 60.0,
+              "credited_words": 79,
+              "frontier": 81
+            },
+            {
+              "seconds": 70.0,
+              "credited_words": 99,
+              "frontier": 101
+            },
+            {
+              "seconds": 80.0,
+              "credited_words": 117,
+              "frontier": 119
+            },
+            {
+              "seconds": 90.0,
+              "credited_words": 126,
+              "frontier": 129
+            },
+            {
+              "seconds": 100.0,
+              "credited_words": 133,
+              "frontier": 138
+            },
+            {
+              "seconds": 101.544,
+              "credited_words": 136,
+              "frontier": 143
+            }
+          ],
+          "alignment_differences": [
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 5,
+              "reference": [],
+              "hypothesis_indices": [
+                5
+              ],
+              "hypothesis": [
+                "spec"
+              ],
+              "candidate_truncated_restart": true,
+              "estimated_recognition_time": 3.759999990463257
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 14,
+              "reference": [],
+              "hypothesis_indices": [
+                15
+              ],
+              "hypothesis": [
+                "she"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 10.960000038146973
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 14,
+              "reference": [],
+              "hypothesis_indices": [
+                16
+              ],
+              "hypothesis": [
+                "then"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 11.75999927520752
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 14,
+              "reference": [],
+              "hypothesis_indices": [
+                17
+              ],
+              "hypothesis": [
+                "she"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 12.399999618530273
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 16,
+              "reference": [],
+              "hypothesis_indices": [
+                20
+              ],
+              "hypothesis": [
+                "put"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 14.960000038146973
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 16,
+              "reference": [],
+              "hypothesis_indices": [
+                21
+              ],
+              "hypothesis": [
+                "them"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 15.4399995803833
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 16,
+              "reference": [],
+              "hypothesis_indices": [
+                22
+              ],
+              "hypothesis": [
+                "and"
+              ],
+              "estimated_recognition_time": 16.079999923706055
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 76,
+              "reference_cursor": 75,
+              "reference": [
+                "then"
+              ],
+              "hypothesis_indices": [
+                83
+              ],
+              "hypothesis": [
+                "she"
+              ],
+              "estimated_recognition_time": 56.47999954223633
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 79,
+              "reference_cursor": 78,
+              "reference": [
+                "fiercely"
+              ],
+              "hypothesis_indices": [
+                86
+              ],
+              "hypothesis": [
+                "frightly"
+              ],
+              "estimated_recognition_time": 58.71999740600586
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 102,
+              "reference": [],
+              "hypothesis_indices": [
+                110
+              ],
+              "hypothesis": [
+                "for"
+              ],
+              "estimated_recognition_time": 70.63999938964844
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 102,
+              "reference": [],
+              "hypothesis_indices": [
+                111
+              ],
+              "hypothesis": [
+                "this"
+              ],
+              "estimated_recognition_time": 71.1199951171875
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 118,
+              "reference": [],
+              "hypothesis_indices": [
+                128
+              ],
+              "hypothesis": [
+                "and"
+              ],
+              "estimated_recognition_time": 78.79999542236328
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 118,
+              "reference": [],
+              "hypothesis_indices": [
+                129
+              ],
+              "hypothesis": [
+                "she"
+              ],
+              "estimated_recognition_time": 79.1199951171875
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 122,
+              "reference": [],
+              "hypothesis_indices": [
+                134
+              ],
+              "hypothesis": [
+                "to"
+              ],
+              "estimated_recognition_time": 81.91999816894531
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 123,
+              "reference_cursor": 122,
+              "reference": [
+                "breath"
+              ],
+              "hypothesis_indices": [
+                135
+              ],
+              "hypothesis": [
+                "breathe"
+              ],
+              "estimated_recognition_time": 82.72000122070312
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 127,
+              "reference": [],
+              "hypothesis_indices": [
+                140
+              ],
+              "hypothesis": [
+                "uh"
+              ],
+              "estimated_recognition_time": 85.75999450683594
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 127,
+              "reference": [],
+              "hypothesis_indices": [
+                141
+              ],
+              "hypothesis": [
+                "with"
+              ],
+              "estimated_recognition_time": 86.0
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 127,
+              "reference": [],
+              "hypothesis_indices": [
+                142
+              ],
+              "hypothesis": [
+                "she"
+              ],
+              "estimated_recognition_time": 87.04000091552734
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 128,
+              "reference": [],
+              "hypothesis_indices": [
+                144
+              ],
+              "hypothesis": [
+                "uh"
+              ],
+              "estimated_recognition_time": 89.1199951171875
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 129,
+              "reference": [],
+              "hypothesis_indices": [
+                146
+              ],
+              "hypothesis": [
+                "rested"
+              ],
+              "estimated_recognition_time": 94.07999420166016
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 130,
+              "reference_cursor": 129,
+              "reference": [
+                "resurrected"
+              ],
+              "hypothesis_indices": [
+                147
+              ],
+              "hypothesis": [
+                "uh"
+              ],
+              "estimated_recognition_time": 95.04000091552734
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 131,
+              "reference_cursor": 130,
+              "reference": [
+                "nothing"
+              ],
+              "hypothesis_indices": [
+                148
+              ],
+              "hypothesis": [
+                "nothin"
+              ],
+              "estimated_recognition_time": 95.75999450683594
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 139,
+              "reference_cursor": 138,
+              "reference": [
+                "the"
+              ],
+              "hypothesis_indices": [
+                156
+              ],
+              "hypothesis": [
+                "a"
+              ],
+              "estimated_recognition_time": 99.5999984741211
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 140,
+              "reference_cursor": 139,
+              "reference": [
+                "beat"
+              ],
+              "hypothesis_indices": [
+                157
+              ],
+              "hypothesis": [
+                "bead"
+              ],
+              "estimated_recognition_time": 100.23999786376953
+            }
+          ]
+        },
+        {
+          "file": "Mike-02-natural.mp3",
+          "speaker": "mike",
+          "audio_sha256": "ac379c544d8c0f300d5aad4a55874e13424ab7c944f1bdb2a02adfc717c6a84b",
+          "audio_seconds": 99.96,
+          "audio_decode_seconds": 0.40576994200000627,
+          "inference_seconds": 11.529663529999993,
+          "rtf": 0.11534277240896353,
+          "hypothesis_not_gold": "The old lady pulled her spectacles down and she looked over them about the room. Then she put them up and looked under them. She seldom or never looked through them for so small thing a thing. As a boy they were her state pair, the pride of her heart were built for style, not service she could have seen through a pair of stove lids. Just as well she looked for a perplexed m for a moment, and then she said not fiercely and still loud enough for the furniture to hear. Well I lay if I get a hold of you of you I'll she did not finish for this time by this time she was bending down and punching under the bed with the broom, so she needed breath to punctuate the punches with she rested I never did see that beat of that boy.",
+          "book_alignment": {
+            "match": 133,
+            "substitution": 3,
+            "deletion": 7,
+            "insertion": 11,
+            "book_words": 143,
+            "hypothesis_words": 148,
+            "candidate_repeat_words": 4,
+            "candidate_truncated_restarts": 0,
+            "book_edit_rate": 0.14685314685314685,
+            "credited_fraction": 0.9300699300699301,
+            "hypothesis_match_fraction": 0.9054054054054054,
+            "book_alignment_f1": 0.9175719507800031,
+            "last_matching_book_position": 143
+          },
+          "completion_policy_v0": {
+            "completed": true,
+            "matched_words": 133,
+            "assignment_words_credited": 143,
+            "coverage_at_least_90_percent": true,
+            "start_anchor": true,
+            "end_anchor": true,
+            "longest_unmatched_run": 5,
+            "max_allowed_unmatched_run": 8
+          },
+          "retrospective_progress": [
+            {
+              "seconds": 10.0,
+              "credited_words": 11,
+              "frontier": 11
+            },
+            {
+              "seconds": 20.0,
+              "credited_words": 26,
+              "frontier": 27
+            },
+            {
+              "seconds": 30.0,
+              "credited_words": 39,
+              "frontier": 40
+            },
+            {
+              "seconds": 40.0,
+              "credited_words": 56,
+              "frontier": 58
+            },
+            {
+              "seconds": 50.0,
+              "credited_words": 68,
+              "frontier": 70
+            },
+            {
+              "seconds": 60.0,
+              "credited_words": 78,
+              "frontier": 81
+            },
+            {
+              "seconds": 70.0,
+              "credited_words": 92,
+              "frontier": 95
+            },
+            {
+              "seconds": 80.0,
+              "credited_words": 108,
+              "frontier": 111
+            },
+            {
+              "seconds": 90.0,
+              "credited_words": 124,
+              "frontier": 128
+            },
+            {
+              "seconds": 99.96,
+              "credited_words": 133,
+              "frontier": 143
+            }
+          ],
+          "alignment_differences": [
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 8,
+              "reference": [],
+              "hypothesis_indices": [
+                8
+              ],
+              "hypothesis": [
+                "she"
+              ],
+              "estimated_recognition_time": 8.15999984741211
+            },
+            {
+              "operation": "deletion",
+              "reference_index": 22,
+              "reference_cursor": 21,
+              "reference": [
+                "out"
+              ],
+              "hypothesis_indices": [],
+              "hypothesis": [],
+              "preceding_recognized_word_time": 14.880000114440918
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 34,
+              "reference": [],
+              "hypothesis_indices": [
+                34
+              ],
+              "hypothesis": [
+                "thing"
+              ],
+              "estimated_recognition_time": 24.959999084472656
+            },
+            {
+              "operation": "deletion",
+              "reference_index": 50,
+              "reference_cursor": 49,
+              "reference": [
+                "and"
+              ],
+              "hypothesis_indices": [],
+              "hypothesis": [],
+              "preceding_recognized_word_time": 35.599998474121094
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 70,
+              "reference": [],
+              "hypothesis_indices": [
+                71
+              ],
+              "hypothesis": [
+                "for"
+              ],
+              "estimated_recognition_time": 47.36000061035156
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 70,
+              "reference": [],
+              "hypothesis_indices": [
+                72
+              ],
+              "hypothesis": [
+                "a"
+              ],
+              "estimated_recognition_time": 48.23999786376953
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 71,
+              "reference": [],
+              "hypothesis_indices": [
+                74
+              ],
+              "hypothesis": [
+                "m"
+              ],
+              "estimated_recognition_time": 52.31999969482422
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 76,
+              "reference": [],
+              "hypothesis_indices": [
+                80
+              ],
+              "hypothesis": [
+                "she"
+              ],
+              "estimated_recognition_time": 56.31999969482422
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 80,
+              "reference_cursor": 79,
+              "reference": [
+                "but"
+              ],
+              "hypothesis_indices": [
+                84
+              ],
+              "hypothesis": [
+                "and"
+              ],
+              "estimated_recognition_time": 59.439998626708984
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 94,
+              "reference": [],
+              "hypothesis_indices": [
+                99
+              ],
+              "hypothesis": [
+                "a"
+              ],
+              "estimated_recognition_time": 67.19999694824219
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 95,
+              "reference": [],
+              "hypothesis_indices": [
+                101
+              ],
+              "hypothesis": [
+                "of"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 68.0
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 95,
+              "reference": [],
+              "hypothesis_indices": [
+                102
+              ],
+              "hypothesis": [
+                "you"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 68.31999969482422
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 103,
+              "reference": [],
+              "hypothesis_indices": [
+                111
+              ],
+              "hypothesis": [
+                "this"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 74.4000015258789
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 103,
+              "reference": [],
+              "hypothesis_indices": [
+                112
+              ],
+              "hypothesis": [
+                "time"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 74.72000122070312
+            },
+            {
+              "operation": "deletion",
+              "reference_index": 119,
+              "reference_cursor": 118,
+              "reference": [
+                "and"
+              ],
+              "hypothesis_indices": [],
+              "hypothesis": [],
+              "preceding_recognized_word_time": 83.1199951171875
+            },
+            {
+              "operation": "deletion",
+              "reference_index": 130,
+              "reference_cursor": 129,
+              "reference": [
+                "resurrected"
+              ],
+              "hypothesis_indices": [],
+              "hypothesis": [],
+              "preceding_recognized_word_time": 90.79999542236328
+            },
+            {
+              "operation": "deletion",
+              "reference_index": 131,
+              "reference_cursor": 130,
+              "reference": [
+                "nothing"
+              ],
+              "hypothesis_indices": [],
+              "hypothesis": [],
+              "preceding_recognized_word_time": 90.79999542236328
+            },
+            {
+              "operation": "deletion",
+              "reference_index": 132,
+              "reference_cursor": 131,
+              "reference": [
+                "but"
+              ],
+              "hypothesis_indices": [],
+              "hypothesis": [],
+              "preceding_recognized_word_time": 90.79999542236328
+            },
+            {
+              "operation": "deletion",
+              "reference_index": 133,
+              "reference_cursor": 132,
+              "reference": [
+                "the"
+              ],
+              "hypothesis_indices": [],
+              "hypothesis": [],
+              "preceding_recognized_word_time": 90.79999542236328
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 134,
+              "reference_cursor": 133,
+              "reference": [
+                "cat"
+              ],
+              "hypothesis_indices": [
+                138
+              ],
+              "hypothesis": [
+                "rested"
+              ],
+              "estimated_recognition_time": 92.79999542236328
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 139,
+              "reference_cursor": 138,
+              "reference": [
+                "the"
+              ],
+              "hypothesis_indices": [
+                143
+              ],
+              "hypothesis": [
+                "that"
+              ],
+              "estimated_recognition_time": 96.63999938964844
+            }
+          ]
+        }
+      ],
+      "negative_controls": [
+        {
+          "control": "prefix_75_percent",
+          "source_file": "Mike-01-natural.mp3",
+          "source_sha256": "1b88b55aafc56d8170a7fe7c3b5313c915fab28748e5ccb460432ce98c6b580e",
+          "source_seconds": 101.544,
+          "transformation": "retain first 75% of source",
+          "audio_seconds": 76.158,
+          "inference_seconds": 7.19266541799999,
+          "hypothesis_not_gold": "The old lady pulled her spec spectacles down and looked over them about the room. She then she then she put them and put them up and looked out under them. She seldom or never looked through them for so small a thing as a boy they were her state pair the pride of her heart and were built for style not service she could have seen through a pair of stove lids. Just as well she looked perplexed for a moment and she said not frightly but still loud enough for the furniture to hear. Well I lay if I get hold of you. I'll she did not finish. For this for by this time she was bending down and punching on.",
+          "book_alignment": {
+            "match": 110,
+            "substitution": 3,
+            "deletion": 30,
+            "insertion": 9,
+            "book_words": 143,
+            "hypothesis_words": 123,
+            "candidate_repeat_words": 5,
+            "candidate_truncated_restarts": 1,
+            "book_edit_rate": 0.2937062937062937,
+            "credited_fraction": 0.7692307692307693,
+            "hypothesis_match_fraction": 0.9024390243902439,
+            "book_alignment_f1": 0.8305274971941639,
+            "last_matching_book_position": 112
+          },
+          "completion_policy_v0": {
+            "completed": false,
+            "matched_words": 110,
+            "assignment_words_credited": 110,
+            "coverage_at_least_90_percent": false,
+            "start_anchor": true,
+            "end_anchor": false,
+            "longest_unmatched_run": 31,
+            "max_allowed_unmatched_run": 8
+          }
+        },
+        {
+          "control": "omit_middle_20_percent",
+          "source_file": "Mike-01-natural.mp3",
+          "source_sha256": "1b88b55aafc56d8170a7fe7c3b5313c915fab28748e5ccb460432ce98c6b580e",
+          "source_seconds": 101.544,
+          "transformation": "remove central 20% of source",
+          "audio_seconds": 81.2351875,
+          "inference_seconds": 7.6359942710000155,
+          "hypothesis_not_gold": "The old lady pulled her spec spectacles down and looked over them about the room. She then she then she put them and put them up and looked out under them. She seldom or never looked through them for so small a thing as a boy, they were her state pair the pride of her heart and were built for enough for the furniture to hear. Well I lay if I get hold of you. I'll she did not finish. For this for by this time she was bending down and punching under the bed with the broom. And she and so she needed to breathe to punctuate the punches uh with she with uh she resurred nothing but the cat. I never did see a bead of that boy.",
+          "book_alignment": {
+            "match": 110,
+            "substitution": 4,
+            "deletion": 29,
+            "insertion": 16,
+            "book_words": 143,
+            "hypothesis_words": 130,
+            "candidate_repeat_words": 5,
+            "candidate_truncated_restarts": 1,
+            "book_edit_rate": 0.34265734265734266,
+            "credited_fraction": 0.7692307692307693,
+            "hypothesis_match_fraction": 0.8461538461538461,
+            "book_alignment_f1": 0.8058608058608059,
+            "last_matching_book_position": 143
+          },
+          "completion_policy_v0": {
+            "completed": false,
+            "matched_words": 110,
+            "assignment_words_credited": 110,
+            "coverage_at_least_90_percent": false,
+            "start_anchor": true,
+            "end_anchor": true,
+            "longest_unmatched_run": 19,
+            "max_allowed_unmatched_run": 8
+          }
+        }
+      ]
+    },
+    {
+      "backend": "whisper",
+      "package": "1.2.1",
+      "model": "faster-whisper-small.en",
+      "threads": 4,
+      "model_init_seconds": 2.2891647580000267,
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "reference": "tom-sawyer-en-001",
+      "reference_sha256": "dd65575f8f86e9293f76207fa8980947fe6c8d93659579e9898d205526668d86",
+      "model_file_sha256": {
+        "README.md": "c87ff776137c2ecb30ee3b324b4cf5f38abf9423464613641ee45430bf580851",
+        "config.json": "666a9605530ac1f61fa8177f3702b4dacec9966749e42610839fcc32661d5fae",
+        "model.bin": "62b2a45b05ee59acb4a5341b33ee35e041395d378d418a18acfe4c9e768ee37a",
+        "tokenizer.json": "929c5252409436dce1b38a75d1abbcb5e132d170d8e324e4e04ed915fa2d22df",
+        "vocabulary.txt": "ff77588746d3a2595d32ab5b69ffd7b95ce2441ac57533cb66fc3eb575a115cf"
+      },
+      "warning": "Hypotheses and book alignment are not verified spoken transcripts; book edit rate is not ASR WER. Parakeet time estimates are last wordpiece start times, not precise word ends.",
+      "takes": [
+        {
+          "file": "Mike-01-natural.mp3",
+          "speaker": "mike",
+          "audio_sha256": "1b88b55aafc56d8170a7fe7c3b5313c915fab28748e5ccb460432ce98c6b580e",
+          "audio_seconds": 101.544,
+          "audio_decode_seconds": 0.7138764639999522,
+          "inference_seconds": 12.387983661000021,
+          "rtf": 0.12199621504963387,
+          "hypothesis_not_gold": "The old lady pulled her spectacles down and looked over them, about the room. She then she then she put them and put them up and looked out under them. She seldom or never looked through them, for so small, I think as a boy, they were her state pair, the pride of her heart and were built for style, not service she could have seen through a pair of stove lids. just as well she looked perplexed for a moment and she said not thricely but still loud enough for the furniture to hear well I lay if I get hold of you I'll she did not finish for this for by this time she was bending down and punching under the bed was the broom and she and so she needed to breathe to punctuate the punches with she with she rests who she rescues said nothing but the cat I never did see a beat of that boy",
+          "book_alignment": {
+            "match": 135,
+            "substitution": 8,
+            "deletion": 0,
+            "insertion": 17,
+            "book_words": 143,
+            "hypothesis_words": 161,
+            "candidate_repeat_words": 8,
+            "candidate_truncated_restarts": 0,
+            "book_edit_rate": 0.17482517482517482,
+            "credited_fraction": 0.9440559440559441,
+            "hypothesis_match_fraction": 0.84472049689441,
+            "book_alignment_f1": 0.8916300415219873,
+            "last_matching_book_position": 143
+          },
+          "completion_policy_v0": {
+            "completed": true,
+            "matched_words": 135,
+            "assignment_words_credited": 143,
+            "coverage_at_least_90_percent": true,
+            "start_anchor": true,
+            "end_anchor": true,
+            "longest_unmatched_run": 2,
+            "max_allowed_unmatched_run": 8
+          },
+          "retrospective_progress": [
+            {
+              "seconds": 10.0,
+              "credited_words": 13,
+              "frontier": 13
+            },
+            {
+              "seconds": 20.0,
+              "credited_words": 23,
+              "frontier": 23
+            },
+            {
+              "seconds": 30.0,
+              "credited_words": 34,
+              "frontier": 34
+            },
+            {
+              "seconds": 40.0,
+              "credited_words": 50,
+              "frontier": 52
+            },
+            {
+              "seconds": 50.0,
+              "credited_words": 64,
+              "frontier": 66
+            },
+            {
+              "seconds": 60.0,
+              "credited_words": 77,
+              "frontier": 81
+            },
+            {
+              "seconds": 70.0,
+              "credited_words": 97,
+              "frontier": 101
+            },
+            {
+              "seconds": 80.0,
+              "credited_words": 113,
+              "frontier": 118
+            },
+            {
+              "seconds": 90.0,
+              "credited_words": 122,
+              "frontier": 128
+            },
+            {
+              "seconds": 100.0,
+              "credited_words": 131,
+              "frontier": 138
+            },
+            {
+              "seconds": 101.544,
+              "credited_words": 135,
+              "frontier": 143
+            }
+          ],
+          "alignment_differences": [
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 14,
+              "reference": [],
+              "hypothesis_indices": [
+                14
+              ],
+              "hypothesis": [
+                "she"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 10.88
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 14,
+              "reference": [],
+              "hypothesis_indices": [
+                15
+              ],
+              "hypothesis": [
+                "then"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 12.04
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 14,
+              "reference": [],
+              "hypothesis_indices": [
+                16
+              ],
+              "hypothesis": [
+                "she"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 12.82
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 16,
+              "reference": [],
+              "hypothesis_indices": [
+                19
+              ],
+              "hypothesis": [
+                "put"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 15.12
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 16,
+              "reference": [],
+              "hypothesis_indices": [
+                20
+              ],
+              "hypothesis": [
+                "them"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 15.44
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 16,
+              "reference": [],
+              "hypothesis_indices": [
+                21
+              ],
+              "hypothesis": [
+                "and"
+              ],
+              "estimated_recognition_time": 16.26
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 35,
+              "reference_cursor": 34,
+              "reference": [
+                "a"
+              ],
+              "hypothesis_indices": [
+                40
+              ],
+              "hypothesis": [
+                "i"
+              ],
+              "estimated_recognition_time": 29.3
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 36,
+              "reference_cursor": 35,
+              "reference": [
+                "thing"
+              ],
+              "hypothesis_indices": [
+                41
+              ],
+              "hypothesis": [
+                "think"
+              ],
+              "estimated_recognition_time": 29.66
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 76,
+              "reference_cursor": 75,
+              "reference": [
+                "then"
+              ],
+              "hypothesis_indices": [
+                82
+              ],
+              "hypothesis": [
+                "she"
+              ],
+              "estimated_recognition_time": 56.88
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 79,
+              "reference_cursor": 78,
+              "reference": [
+                "fiercely"
+              ],
+              "hypothesis_indices": [
+                85
+              ],
+              "hypothesis": [
+                "thricely"
+              ],
+              "estimated_recognition_time": 58.96
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 102,
+              "reference": [],
+              "hypothesis_indices": [
+                109
+              ],
+              "hypothesis": [
+                "for"
+              ],
+              "estimated_recognition_time": 70.78
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 102,
+              "reference": [],
+              "hypothesis_indices": [
+                110
+              ],
+              "hypothesis": [
+                "this"
+              ],
+              "estimated_recognition_time": 71.24
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 116,
+              "reference_cursor": 115,
+              "reference": [
+                "with"
+              ],
+              "hypothesis_indices": [
+                124
+              ],
+              "hypothesis": [
+                "was"
+              ],
+              "estimated_recognition_time": 77.64
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 118,
+              "reference": [],
+              "hypothesis_indices": [
+                127
+              ],
+              "hypothesis": [
+                "and"
+              ],
+              "estimated_recognition_time": 78.98
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 118,
+              "reference": [],
+              "hypothesis_indices": [
+                128
+              ],
+              "hypothesis": [
+                "she"
+              ],
+              "estimated_recognition_time": 79.46
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 122,
+              "reference": [],
+              "hypothesis_indices": [
+                133
+              ],
+              "hypothesis": [
+                "to"
+              ],
+              "estimated_recognition_time": 82.08
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 123,
+              "reference_cursor": 122,
+              "reference": [
+                "breath"
+              ],
+              "hypothesis_indices": [
+                134
+              ],
+              "hypothesis": [
+                "breathe"
+              ],
+              "estimated_recognition_time": 82.48
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 127,
+              "reference": [],
+              "hypothesis_indices": [
+                139
+              ],
+              "hypothesis": [
+                "with"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 86.28
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 127,
+              "reference": [],
+              "hypothesis_indices": [
+                140
+              ],
+              "hypothesis": [
+                "she"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 87.38
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 128,
+              "reference": [],
+              "hypothesis_indices": [
+                142
+              ],
+              "hypothesis": [
+                "she"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 90.22
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 128,
+              "reference": [],
+              "hypothesis_indices": [
+                143
+              ],
+              "hypothesis": [
+                "rests"
+              ],
+              "estimated_recognition_time": 91.14
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 128,
+              "reference": [],
+              "hypothesis_indices": [
+                144
+              ],
+              "hypothesis": [
+                "who"
+              ],
+              "estimated_recognition_time": 91.88
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 129,
+              "reference": [],
+              "hypothesis_indices": [
+                146
+              ],
+              "hypothesis": [
+                "rescues"
+              ],
+              "estimated_recognition_time": 93.7
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 130,
+              "reference_cursor": 129,
+              "reference": [
+                "resurrected"
+              ],
+              "hypothesis_indices": [
+                147
+              ],
+              "hypothesis": [
+                "said"
+              ],
+              "estimated_recognition_time": 94.48
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 139,
+              "reference_cursor": 138,
+              "reference": [
+                "the"
+              ],
+              "hypothesis_indices": [
+                156
+              ],
+              "hypothesis": [
+                "a"
+              ],
+              "estimated_recognition_time": 100.0
+            }
+          ]
+        },
+        {
+          "file": "Mike-02-natural.mp3",
+          "speaker": "mike",
+          "audio_sha256": "ac379c544d8c0f300d5aad4a55874e13424ab7c944f1bdb2a02adfc717c6a84b",
+          "audio_seconds": 99.96,
+          "audio_decode_seconds": 0.5467964740000184,
+          "inference_seconds": 12.57136666599996,
+          "rtf": 0.12576397224889918,
+          "hypothesis_not_gold": "The old lady pulled her speckles down and she looked over them about the room. Then she put them up and looked under them. She seldom or never looked through them for so small a thing. As a boy, her state pair, the pride of her heart, were built for style, not service. She could have seen through a pair of stove lids. just as well she looked for a perplexed for a moment and then she said not fiercely and still loud enough for the furniture to hear well I lay if I get a hold of you of you i'll she did not finish for this time by this time she was bending down and punching under the bed with the broom so she needed breath to punctuate the punches with She risked her instead, I never did see that beat of that boy.",
+          "book_alignment": {
+            "match": 130,
+            "substitution": 6,
+            "deletion": 7,
+            "insertion": 9,
+            "book_words": 143,
+            "hypothesis_words": 146,
+            "candidate_repeat_words": 6,
+            "candidate_truncated_restarts": 0,
+            "book_edit_rate": 0.15384615384615385,
+            "credited_fraction": 0.9090909090909091,
+            "hypothesis_match_fraction": 0.8972602739726028,
+            "book_alignment_f1": 0.903136849362289,
+            "last_matching_book_position": 143
+          },
+          "completion_policy_v0": {
+            "completed": true,
+            "matched_words": 130,
+            "assignment_words_credited": 143,
+            "coverage_at_least_90_percent": true,
+            "start_anchor": true,
+            "end_anchor": true,
+            "longest_unmatched_run": 5,
+            "max_allowed_unmatched_run": 8
+          },
+          "retrospective_progress": [
+            {
+              "seconds": 10.0,
+              "credited_words": 10,
+              "frontier": 11
+            },
+            {
+              "seconds": 20.0,
+              "credited_words": 25,
+              "frontier": 27
+            },
+            {
+              "seconds": 30.0,
+              "credited_words": 37,
+              "frontier": 39
+            },
+            {
+              "seconds": 40.0,
+              "credited_words": 53,
+              "frontier": 58
+            },
+            {
+              "seconds": 50.0,
+              "credited_words": 65,
+              "frontier": 70
+            },
+            {
+              "seconds": 60.0,
+              "credited_words": 74,
+              "frontier": 79
+            },
+            {
+              "seconds": 70.0,
+              "credited_words": 89,
+              "frontier": 95
+            },
+            {
+              "seconds": 80.0,
+              "credited_words": 106,
+              "frontier": 112
+            },
+            {
+              "seconds": 90.0,
+              "credited_words": 122,
+              "frontier": 129
+            },
+            {
+              "seconds": 99.96,
+              "credited_words": 130,
+              "frontier": 143
+            }
+          ],
+          "alignment_differences": [
+            {
+              "operation": "substitution",
+              "reference_index": 6,
+              "reference_cursor": 5,
+              "reference": [
+                "spectacles"
+              ],
+              "hypothesis_indices": [
+                5
+              ],
+              "hypothesis": [
+                "speckles"
+              ],
+              "estimated_recognition_time": 6.84
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 8,
+              "reference": [],
+              "hypothesis_indices": [
+                8
+              ],
+              "hypothesis": [
+                "she"
+              ],
+              "estimated_recognition_time": 8.3
+            },
+            {
+              "operation": "deletion",
+              "reference_index": 22,
+              "reference_cursor": 21,
+              "reference": [
+                "out"
+              ],
+              "hypothesis_indices": [],
+              "hypothesis": [],
+              "preceding_recognized_word_time": 14.78
+            },
+            {
+              "operation": "deletion",
+              "reference_index": 40,
+              "reference_cursor": 39,
+              "reference": [
+                "they"
+              ],
+              "hypothesis_indices": [],
+              "hypothesis": [],
+              "preceding_recognized_word_time": 28.26
+            },
+            {
+              "operation": "deletion",
+              "reference_index": 41,
+              "reference_cursor": 40,
+              "reference": [
+                "were"
+              ],
+              "hypothesis_indices": [],
+              "hypothesis": [],
+              "preceding_recognized_word_time": 28.26
+            },
+            {
+              "operation": "deletion",
+              "reference_index": 50,
+              "reference_cursor": 49,
+              "reference": [
+                "and"
+              ],
+              "hypothesis_indices": [],
+              "hypothesis": [],
+              "preceding_recognized_word_time": 35.56
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 70,
+              "reference": [],
+              "hypothesis_indices": [
+                68
+              ],
+              "hypothesis": [
+                "for"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 48.12
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 70,
+              "reference": [],
+              "hypothesis_indices": [
+                69
+              ],
+              "hypothesis": [
+                "a"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 48.36
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 76,
+              "reference": [],
+              "hypothesis_indices": [
+                76
+              ],
+              "hypothesis": [
+                "she"
+              ],
+              "estimated_recognition_time": 56.56
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 80,
+              "reference_cursor": 79,
+              "reference": [
+                "but"
+              ],
+              "hypothesis_indices": [
+                80
+              ],
+              "hypothesis": [
+                "and"
+              ],
+              "estimated_recognition_time": 59.66
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 94,
+              "reference": [],
+              "hypothesis_indices": [
+                95
+              ],
+              "hypothesis": [
+                "a"
+              ],
+              "estimated_recognition_time": 67.28
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 95,
+              "reference": [],
+              "hypothesis_indices": [
+                97
+              ],
+              "hypothesis": [
+                "of"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 68.0
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 95,
+              "reference": [],
+              "hypothesis_indices": [
+                98
+              ],
+              "hypothesis": [
+                "you"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 69.06
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 103,
+              "reference": [],
+              "hypothesis_indices": [
+                107
+              ],
+              "hypothesis": [
+                "this"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 74.58
+            },
+            {
+              "operation": "insertion",
+              "reference_index": null,
+              "reference_cursor": 103,
+              "reference": [],
+              "hypothesis_indices": [
+                108
+              ],
+              "hypothesis": [
+                "time"
+              ],
+              "candidate_repeat": true,
+              "estimated_recognition_time": 75.12
+            },
+            {
+              "operation": "deletion",
+              "reference_index": 119,
+              "reference_cursor": 118,
+              "reference": [
+                "and"
+              ],
+              "hypothesis_indices": [],
+              "hypothesis": [],
+              "preceding_recognized_word_time": 83.06
+            },
+            {
+              "operation": "deletion",
+              "reference_index": 130,
+              "reference_cursor": 129,
+              "reference": [
+                "resurrected"
+              ],
+              "hypothesis_indices": [],
+              "hypothesis": [],
+              "preceding_recognized_word_time": 89.06
+            },
+            {
+              "operation": "deletion",
+              "reference_index": 131,
+              "reference_cursor": 130,
+              "reference": [
+                "nothing"
+              ],
+              "hypothesis_indices": [],
+              "hypothesis": [],
+              "preceding_recognized_word_time": 89.06
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 132,
+              "reference_cursor": 131,
+              "reference": [
+                "but"
+              ],
+              "hypothesis_indices": [
+                134
+              ],
+              "hypothesis": [
+                "risked"
+              ],
+              "estimated_recognition_time": 89.88
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 133,
+              "reference_cursor": 132,
+              "reference": [
+                "the"
+              ],
+              "hypothesis_indices": [
+                135
+              ],
+              "hypothesis": [
+                "her"
+              ],
+              "estimated_recognition_time": 92.1
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 134,
+              "reference_cursor": 133,
+              "reference": [
+                "cat"
+              ],
+              "hypothesis_indices": [
+                136
+              ],
+              "hypothesis": [
+                "instead"
+              ],
+              "estimated_recognition_time": 93.24
+            },
+            {
+              "operation": "substitution",
+              "reference_index": 139,
+              "reference_cursor": 138,
+              "reference": [
+                "the"
+              ],
+              "hypothesis_indices": [
+                141
+              ],
+              "hypothesis": [
+                "that"
+              ],
+              "estimated_recognition_time": 96.84
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

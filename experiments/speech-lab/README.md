@@ -105,7 +105,7 @@ lists CC BY 4.0; the sherpa-onnx runtime is Apache 2.0. Use the same exact
 package and weights hashes recorded by the runner for reproducibility.
 
 ```bash
-python experiments/speech-lab/run_experiment.py --backend parakeet --model-dir PATH_TO_EXTRACTED_MODEL --threads 4 --output PATH_OUTSIDE_REPO/parakeet.json
+python experiments/speech-lab/run_experiment.py --backend parakeet --model-dir PATH_TO_EXTRACTED_MODEL --threads 4 --negative-controls --output PATH_OUTSIDE_REPO/parakeet.json
 ```
 
 For the independent Whisper control, download the
@@ -115,6 +115,8 @@ to a local directory (model weights only; MIT license), then run:
 ```bash
 python experiments/speech-lab/run_experiment.py --backend whisper --model-dir PATH_TO_WHISPER_MODEL --threads 4 --output PATH_OUTSIDE_REPO/whisper.json
 ```
+
+The optional `--negative-controls` cuts the first real recording in memory (an incomplete prefix and a long middle omission); it never modifies the originals.
 
 The runner passes audio only to local inference. Output contains model hypotheses,
 book alignment, timing, retrospective progress, and a **provisional** completion
@@ -133,3 +135,5 @@ are hypotheses for more experiments, not calibrated production thresholds.
 cd experiments/speech-lab
 python -m unittest -v test_experiment.py
 ```
+
+First recorded result: [experiment report](results/first-run.md) and [machine-readable results](results/first-run.json).
