@@ -145,6 +145,10 @@ void main() {
         );
         final audio = _ReplayAudio(samples);
         var sawPartial = false;
+        final elapsed = Stopwatch()..start();
+        int? captureStarted, firstPartial, previousPartial;
+        var maximumPartialInterval = 0, revisions = 0;
+        String? previousSignature;
         late ReadingSessionController controller;
         controller = ReadingSessionController(
           store: store,
@@ -155,20 +159,37 @@ void main() {
           clock: clock,
           policy: const LocalTextCompletionPolicy(),
           onChanged: () {
-            if (controller.provisional.isNotEmpty) sawPartial = true;
+            if (controller.provisional.isEmpty) return;
+            sawPartial = true;
+            final signature = (controller.provisional.toList()..sort()).join(
+              ',',
+            );
+            if (signature == previousSignature) return;
+            previousSignature = signature;
+            revisions++;
+            final now = elapsed.elapsedMilliseconds;
+            firstPartial ??= now;
+            if (previousPartial != null)
+              maximumPartialInterval = max(
+                maximumPartialInterval,
+                now - previousPartial!,
+              );
+            previousPartial = now;
           },
         );
-        final elapsed = Stopwatch()..start();
         try {
           await controller.start(range, audio: audio);
+          captureStarted = elapsed.elapsedMilliseconds;
           await audio.done.future;
+          final stopStarted = elapsed.elapsedMilliseconds;
           await controller.finish();
+          final stopMilliseconds = elapsed.elapsedMilliseconds - stopStarted;
           final c = Coverage(await store.facts(profile.id, book.id));
           final plan = (await store.currentPlan(profile.id, date))!;
           final gap = ReferenceCompletionPolicy.maxGap(range, c.words);
           // Aggregate only, not a purported gold error transcription.
           print(
-            '$name audio=${(samples.length / 16000).toStringAsFixed(2)}s elapsed=${(elapsed.elapsedMilliseconds / 1000).toStringAsFixed(2)}s matched=${c.words.length}/${range.length} affected=${c.errors.length} gap=$gap provisional=$sawPartial completed=${plan.status == PlanStatus.completed}',
+            '$name audio=${(samples.length / 16000).toStringAsFixed(2)}s elapsed=${(elapsed.elapsedMilliseconds / 1000).toStringAsFixed(2)}s matched=${c.words.length}/${range.length} affected=${c.errors.length} gap=$gap provisional=$sawPartial revisions=$revisions firstPartialMs=${firstPartial == null ? null : firstPartial! - captureStarted!} maxPartialIntervalMs=$maximumPartialInterval stopMs=$stopMilliseconds completed=${plan.status == PlanStatus.completed}',
           );
           expect(controller.error, isNull, reason: name);
           expect(

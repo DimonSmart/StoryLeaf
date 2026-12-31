@@ -86,7 +86,29 @@ class StoryModel extends ChangeNotifier {
     await refresh();
   }
 
-  Future<void> refresh() async {
+  Future<void>? _refreshInProgress;
+  bool _refreshAgain = false;
+
+  /// Partial and final speech arrive asynchronously. Coalesce refresh requests
+  /// instead of launching overlapping SQLite queries or letting a stale result
+  /// race the next revision.
+  Future<void> refresh() {
+    _refreshAgain = true;
+    return _refreshInProgress ??= _drainRefresh();
+  }
+
+  Future<void> _drainRefresh() async {
+    try {
+      do {
+        _refreshAgain = false;
+        await _refreshNow();
+      } while (_refreshAgain);
+    } finally {
+      _refreshInProgress = null;
+    }
+  }
+
+  Future<void> _refreshNow() async {
     final p = profile;
     if (p != null) {
       for (final b in books) {
@@ -389,7 +411,12 @@ class StoryModel extends ChangeNotifier {
   }
 
   void unawaitedRefresh() {
-    refresh();
+    // Provisional words and input level need no SQLite round trip.
+    notifyListeners();
+    refresh().catchError((Object error) {
+      readingError = 'Could not refresh reading progress';
+      notifyListeners();
+    });
   }
 
   Future<void> stopReading() async {
@@ -408,8 +435,12 @@ class StoryModel extends ChangeNotifier {
       await _disposeAudio();
       _microphone = null;
       session = null;
-      readingBusy = false;
-      await refresh();
+      try {
+        await refresh();
+      } finally {
+        readingBusy = false;
+        notifyListeners();
+      }
     }
   }
 

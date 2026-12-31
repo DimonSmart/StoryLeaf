@@ -77,7 +77,8 @@ class _LocalAlignment implements AlignmentSession {
         for (final word in _canonical(token.text))
           _Lexeme(word, i, token.interval ?? update.interval),
     ];
-    if (hypothesis.isEmpty) return const AlignmentUpdate();
+    if (hypothesis.isEmpty || hypothesis.length > 512)
+      return const AlignmentUpdate();
     // Bounded semi-global alignment against the currently read pages around
     // the committed cursor. Never search the entire book for isolated words.
     final start = max(_floor, _cursor - 8);
@@ -92,6 +93,7 @@ class _LocalAlignment implements AlignmentSession {
           _Lexeme(word, index),
     ];
     if (reference.isEmpty) return const AlignmentUpdate();
+    final repeats = _collapseRetries(reference, hypothesis);
     final operations = _align(reference, hypothesis);
     final exact = operations.where((o) => o.kind == _Edit.match).toList();
     var streak = 0, longestStreak = 0;
@@ -147,6 +149,26 @@ class _LocalAlignment implements AlignmentSession {
     // word's quality, without counting it as read. Insertions/retries are
     // attributed to the nearest accepted anchor; duplicate words never earn
     // extra coverage. These are ASR-estimated deviations, not human grades.
+    // A tandem retry absent from the printed passage is not an invitation to
+    // map its second copy to later similar words. Keep the first evidence and
+    // attach each repeated token to its corresponding accepted book position.
+    final matched = <_Lexeme, int>{
+      for (final op in exact) hypothesis[op.hyp!]: reference[op.ref!].word,
+    };
+    for (final (i, retry) in repeats.indexed) {
+      final word = matched[retry.$1] ?? first;
+      if (confirmed.contains(word)) {
+        facts.add(
+          AlignmentFact(
+            '${update.utterance}:retry:$i',
+            word,
+            retry.$2.time!,
+            WordMatch.unresolved,
+            error: true,
+          ),
+        );
+      }
+    }
     var anchor = first;
     for (final (i, op) in operations.indexed) {
       if (op.kind == _Edit.match) {
@@ -189,6 +211,60 @@ class _LocalAlignment implements AlignmentSession {
   Future<void> cancel() async {
     _cancelled = true;
   }
+}
+
+/// Collapse immediately repeated phrases only when the book itself does not
+/// print that tandem repetition. Preserve the observed samples for quality.
+List<(_Lexeme, _Lexeme)> _collapseRetries(
+  List<_Lexeme> reference,
+  List<_Lexeme> hypothesis,
+) {
+  final repeats = <(_Lexeme, _Lexeme)>[];
+  bool same(List<_Lexeme> words, int a, int b, int length) {
+    for (var k = 0; k < length; k++) {
+      if (words[a + k].text != words[b + k].text) return false;
+    }
+    return true;
+  }
+
+  bool printed(int start, int length) {
+    for (var i = 0; i + 2 * length <= reference.length; i++) {
+      if (!same(reference, i, i + length, length)) continue;
+      var equal = true;
+      for (var k = 0; k < length; k++) {
+        if (reference[i + k].text != hypothesis[start + k].text) {
+          equal = false;
+          break;
+        }
+      }
+      if (equal) return true;
+    }
+    return false;
+  }
+
+  for (var start = 0; start + 1 < hypothesis.length;) {
+    var retryLength = 0;
+    for (
+      var length = min(64, (hypothesis.length - start) ~/ 2);
+      length > 0;
+      length--
+    ) {
+      if (same(hypothesis, start, start + length, length) &&
+          !printed(start, length)) {
+        retryLength = length;
+        break;
+      }
+    }
+    if (retryLength == 0) {
+      start++;
+      continue;
+    }
+    for (var k = 0; k < retryLength; k++) {
+      repeats.add((hypothesis[start + k], hypothesis[start + retryLength + k]));
+    }
+    hypothesis.removeRange(start + retryLength, start + 2 * retryLength);
+  }
+  return repeats;
 }
 
 enum _Edit { match, substitute, delete, insert }

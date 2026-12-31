@@ -45,6 +45,7 @@ class ReadingSessionController {
   DateTime? _startedAt;
   int _captureOffset = 0;
   bool _active = false;
+  bool _finishing = false;
   Future<void> _queue = Future.value();
   int _generation = 0;
   bool get active => _active;
@@ -97,6 +98,7 @@ class ReadingSessionController {
       throw StateError('Recognition unavailable');
     }
     _generation++;
+    _finishing = false;
     _audioQueued = 0;
     _pcmLevel = 0;
     _receivingAudio = false;
@@ -340,9 +342,13 @@ class ReadingSessionController {
     }
   }
 
-  void setVisibleRange(WordRange range) => _alignment?.setVisibleRange(range);
+  void setVisibleRange(WordRange range) {
+    if (!_finishing) _alignment?.setVisibleRange(range);
+  }
+
   Future<void> finish() async {
-    if (!_active) return;
+    if (!_active || _finishing) return;
+    _finishing = true;
     _receivingAudio = false;
     onChanged();
     await _source?.stop();

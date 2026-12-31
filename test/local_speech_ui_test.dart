@@ -2,9 +2,12 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:storyleaf/application/app_model.dart';
+import 'package:storyleaf/application/reading_session.dart';
+import 'package:storyleaf/domain/reading.dart';
 import 'package:storyleaf/domain/book.dart';
 import 'package:storyleaf/domain/local_alignment.dart';
 import 'package:storyleaf/domain/speech.dart';
@@ -20,12 +23,15 @@ import 'widget_test.dart' show MemoryVoice;
 // replace the real Parakeet adapter replay test or the device microphone.
 class _ControlledRecognizer implements SpeechRecognizer {
   List<String> words = [];
+  Completer<void>? openGate;
   @override
   Future<EngineAvailability> checkAvailability(BookLanguage language) async =>
       const EngineAvailability(Availability.ready);
   @override
-  Future<SpeechSession> open(AudioConfig config, BookLanguage language) async =>
-      _ControlledSession(config, words);
+  Future<SpeechSession> open(AudioConfig config, BookLanguage language) async {
+    await openGate?.future;
+    return _ControlledSession(config, words);
+  }
 }
 
 class _ControlledSession implements SpeechSession {
@@ -130,7 +136,7 @@ void main() {
       expect(start, findsOneWidget);
       await tester.runAsync(() async {
         await tester.tap(start);
-        await _wait(() => model.session?.active == true);
+        await _wait(() => model.session?.active == true && !model.readingBusy);
         audio.emit();
         await _wait(() => model.session?.provisional.isNotEmpty == true);
       });
@@ -141,8 +147,16 @@ void main() {
         isEmpty,
         reason: 'Provisional words are not persisted',
       );
+      // Keyboard page navigation remains responsive while capture is active;
+      // the older utterance still aligns to the previous visible page.
       await tester.runAsync(() async {
-        await tester.tap(find.text('Pause'));
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await _wait(() => (model.bookmarks[book.id] ?? 0) > 0);
+      });
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(model.session?.active, isTrue);
+      await tester.runAsync(() async {
+        await tester.tap(find.byType(ListeningWave));
         await _wait(() => model.session == null && !model.readingBusy);
       });
       await tester.pumpAndSettle();
@@ -150,7 +164,10 @@ void main() {
       expect(model.coverage(book).words.length, 8);
       expect(find.byType(ListeningWave), findsNothing);
       await tester.pumpWidget(const SizedBox());
-      await tester.runAsync(store.close);
+      await tester.runAsync(() async {
+        await model.refresh();
+        await store.close();
+      });
     },
   );
   test('Missing model and unvalidated language are unavailable without loading native engine', () async {
@@ -163,5 +180,50 @@ void main() {
       (await recognizer.checkAvailability(BookLanguage.ru)).state,
       Availability.unsupportedLanguage,
     );
+  });
+  test('Exit during model preparation never starts microphone or creates a reading session', () async {
+    sqfliteFfiInit();
+    final store = await ReadingStore.open(
+      databaseFactoryFfi,
+      inMemoryDatabasePath,
+    );
+    final recognizer = _ControlledRecognizer()..openGate = Completer<void>();
+    final book = BookEdition.fromJson({
+      'id': 'b',
+      'title': 't',
+      'author': 'a',
+      'source': 's',
+      'language': 'en',
+      'chapters': [
+        {
+          'title': 'p',
+          'paragraphs': ['The sky is blue.'],
+        },
+      ],
+    });
+    final source = _ControlledMic();
+    final controller = ReadingSessionController(
+      store: store,
+      recognizer: recognizer,
+      aligner: const LocalReadingAligner(),
+      book: book,
+      profile: const Profile('p', 'Reader'),
+      clock: SystemClock(),
+      onChanged: () {},
+    );
+    var wanted = true;
+    final start = controller.start(
+      WordRange(0, book.words.length),
+      audio: source,
+      stillWanted: () => wanted,
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    wanted = false;
+    recognizer.openGate!.complete();
+    await start;
+    expect(source.config, isNull);
+    expect(controller.active, isFalse);
+    expect(await store.sessions('p'), isEmpty);
+    await store.close();
   });
 }

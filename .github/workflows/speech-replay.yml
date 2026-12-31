@@ -23,6 +23,8 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Install local test-only FFmpeg decoder
+        run: choco install ffmpeg --yes --no-progress
       - name: Install reviewed model separately
         run: ./tools/install_parakeet_windows.ps1 -Destination "$env:RUNNER_TEMP/parakeet-v3"
       - name: Replay real readings and physical controls using native Windows ONNX runtime

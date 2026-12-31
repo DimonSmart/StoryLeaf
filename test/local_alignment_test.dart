@@ -151,4 +151,23 @@ void main() {
       );
     }
   });
+  test(
+    'Printed repeated words are distinct legitimate book positions',
+    () async {
+      final book = fixtureBook('He had had enough and went home.');
+      final aligner = await const LocalReadingAligner().open(
+        AlignmentConfig(config, book, WordRange(0, book.words.length)),
+      );
+      final result = await aligner.apply(
+        hypothesis(
+          'He had had enough and went home',
+          'printed',
+          finalResult: true,
+        ),
+      );
+      final c = coverage(result.facts);
+      expect(c.words.length, book.words.length);
+      expect(c.errors, isEmpty);
+    },
+  );
 }
