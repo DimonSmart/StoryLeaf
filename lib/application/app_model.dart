@@ -37,7 +37,12 @@ class StoryModel extends ChangeNotifier {
   String? latestBook;
   final Map<String, int> bookmarks = {};
   final Map<String, PageLayout> readerLayouts = {};
-  MicrophoneSource? _microphone;
+  AudioSource? _microphone;
+  final AudioSource Function()? audioSourceFactory;
+  bool readingBusy = false;
+  String? readingError;
+  int _readingRequest = 0;
+  Future<void>? _readingOperation;
   final Map<String, List<WordEvidence>> evidence = {};
   final Map<String, Set<String>> measured = {}, measuredErrors = {};
   final Map<String, Map<String, Measurement>> measurementStates = {},
@@ -57,6 +62,7 @@ class StoryModel extends ChangeNotifier {
     this.policy,
     this.demoAction,
     this.clock = const _DefaultClock(),
+    this.audioSourceFactory,
     this.demo = false,
   });
   String t(String en, String ru) => language == 'ru' ? ru : en;
@@ -309,31 +315,77 @@ class StoryModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> startReading(BookEdition b, WordRange visible) async {
-    if (profile == null) return;
-    if (!(await recognizer.checkAvailability(b.language)).ready ||
-        !(await aligner.checkAvailability(b.language)).ready) {
-      return;
+  Future<void> _disposeAudio() async {
+    final source = _microphone;
+    if (source is MicrophoneSource) {
+      await source.dispose();
+    } else {
+      await source?.stop();
     }
-    await session?.cancel();
-    session = ReadingSessionController(
-      store: store,
-      recognizer: recognizer,
-      aligner: aligner,
-      book: b,
-      profile: profile!,
-      clock: clock,
-      policy: policy,
-      verifier: demo ? null : verifier,
-      voiceTemplate: demo || !profile!.voiceRequired
-          ? null
-          : await templates.load(profile!.id),
-      onChanged: () {
-        unawaitedRefresh();
-      },
-    );
-    if (!demo) _microphone = MicrophoneSource();
-    await session!.start(visible, audio: _microphone);
+  }
+
+  Future<void> startReading(BookEdition b, WordRange visible) {
+    if (profile == null || readingBusy || session?.active == true)
+      return Future.value();
+    final request = ++_readingRequest;
+    readingBusy = true;
+    readingError = null;
+    notifyListeners();
+    return _readingOperation = _startReading(b, visible, request);
+  }
+
+  Future<void> _startReading(
+    BookEdition b,
+    WordRange visible,
+    int request,
+  ) async {
+    try {
+      if (!(await recognizer.checkAvailability(b.language)).ready ||
+          !(await aligner.checkAvailability(b.language)).ready ||
+          request != _readingRequest)
+        return;
+      await session?.cancel();
+      await _disposeAudio();
+      _microphone = null;
+      if (request != _readingRequest || profile == null) return;
+      final controller = ReadingSessionController(
+        store: store,
+        recognizer: recognizer,
+        aligner: aligner,
+        book: b,
+        profile: profile!,
+        clock: clock,
+        policy: policy,
+        verifier: demo ? null : verifier,
+        voiceTemplate: demo || !profile!.voiceRequired
+            ? null
+            : await templates.load(profile!.id),
+        onChanged: unawaitedRefresh,
+      );
+      if (request != _readingRequest) return;
+      session = controller;
+      if (!demo) _microphone = audioSourceFactory?.call() ?? MicrophoneSource();
+      await controller.start(
+        visible,
+        audio: _microphone,
+        stillWanted: () => request == _readingRequest,
+      );
+      if (request != _readingRequest) {
+        await controller.cancel();
+        await _disposeAudio();
+        _microphone = null;
+        session = null;
+      }
+    } catch (_) {
+      readingError = 'Local recognition unavailable or interrupted';
+      await session?.cancel();
+      await _disposeAudio();
+      _microphone = null;
+      session = null;
+    } finally {
+      readingBusy = false;
+      notifyListeners();
+    }
   }
 
   void unawaitedRefresh() {
@@ -341,11 +393,24 @@ class StoryModel extends ChangeNotifier {
   }
 
   Future<void> stopReading() async {
-    await session?.finish();
-    await _microphone?.dispose();
-    _microphone = null;
-    session = null;
-    await refresh();
+    ++_readingRequest;
+    await _readingOperation;
+    if (readingBusy) return;
+    readingBusy = true;
+    notifyListeners();
+    try {
+      await session?.finish();
+      readingError = session?.error ?? readingError;
+    } catch (_) {
+      readingError = 'Local recognition interrupted';
+      await session?.cancel();
+    } finally {
+      await _disposeAudio();
+      _microphone = null;
+      session = null;
+      readingBusy = false;
+      await refresh();
+    }
   }
 
   Future<void> playDemo(

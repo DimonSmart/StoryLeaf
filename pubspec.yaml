@@ -16,6 +16,7 @@ dependencies:
   path: 1.9.1
   path_provider: 2.1.5
   record: 6.1.2
+  sherpa_onnx: 1.13.4
   paper_curl: 0.1.0
   flutter_secure_storage: 9.2.4
   cryptography: 2.7.0

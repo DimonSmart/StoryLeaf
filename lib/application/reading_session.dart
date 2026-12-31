@@ -87,7 +87,11 @@ class ReadingSessionController {
     return speech.ready ? aligner.checkAvailability(book.language) : speech;
   }
 
-  Future<void> start(WordRange visible, {AudioSource? audio}) async {
+  Future<void> start(
+    WordRange visible, {
+    AudioSource? audio,
+    bool Function()? stillWanted,
+  }) async {
     if (_active) return;
     if (!(await availability()).ready) {
       throw StateError('Recognition unavailable');
@@ -115,7 +119,12 @@ class ReadingSessionController {
     provisional = {};
     error = null;
     _alignment = await aligner.open(AlignmentConfig(cfg, book, visible));
-    _speech = await recognizer.open(cfg, book.language);
+    try {
+      _speech = await recognizer.open(cfg, book.language);
+    } catch (_) {
+      await _alignment?.cancel();
+      rethrow;
+    }
     if (profile.voiceRequired && verifier != null) {
       final template = voiceTemplate;
       if (template != null &&
@@ -125,7 +134,21 @@ class ReadingSessionController {
         _voiceUnavailable = true;
       }
     }
+    if (stillWanted?.call() == false) {
+      await _speech?.cancel();
+      await _speaker?.cancel();
+      await _alignment?.cancel();
+      return;
+    }
+    await store.startSession(cfg.sessionId, profile.id, book.id, now);
+    await store.markMeasured(profile.id, book.id, LocalDay.at(now).date);
     _active = true;
+    // Opening the database/model can take time. Never start a microphone
+    // after a stop or lifecycle transition while the engine was preparing.
+    if (stillWanted?.call() == false) {
+      await cancel();
+      return;
+    }
     _speakerUpdates = _speaker?.updates.listen(
       (v) {
         unawaited(acceptVoice(v));
@@ -181,8 +204,6 @@ class ReadingSessionController {
             },
           );
     }
-    await store.startSession(cfg.sessionId, profile.id, book.id, now);
-    await store.markMeasured(profile.id, book.id, LocalDay.at(now).date);
     onChanged();
   }
 
@@ -192,7 +213,7 @@ class ReadingSessionController {
       error = 'Reading interrupted';
       onChanged();
     });
-    return next;
+    return _queue;
   }
 
   bool _valid(AudioConfig c) =>
@@ -327,9 +348,11 @@ class ReadingSessionController {
     await _source?.stop();
     await _audio?.cancel();
     await _queue;
+    if (!_active) return;
     await _speech?.finish();
     await _speaker?.finish();
     await _queue;
+    if (!_active) return;
     final finalUpdate = await _alignment!.finish();
     await _persist(finalUpdate.facts);
     await _recognition?.cancel();

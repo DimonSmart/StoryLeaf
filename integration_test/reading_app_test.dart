@@ -9,6 +9,8 @@ import 'package:storyleaf/infrastructure/bootstrap.dart';
 import 'package:storyleaf/application/app_model.dart';
 import 'package:storyleaf/domain/speech.dart';
 import 'package:storyleaf/infrastructure/adapters.dart';
+import 'package:storyleaf/infrastructure/parakeet_recognizer.dart';
+import 'package:storyleaf/domain/local_alignment.dart';
 import 'package:storyleaf/infrastructure/store.dart';
 import 'package:storyleaf/presentation/story_app.dart';
 import 'package:storyleaf/presentation/reader.dart';
@@ -30,8 +32,8 @@ void main() {
     final m = StoryModel(
       store: store,
       templates: templates,
-      recognizer: UnavailableRecognizer(),
-      aligner: UnavailableAligner(),
+      recognizer: ParakeetRecognizer('${temp.path}/no-model'),
+      aligner: const LocalReadingAligner(),
       enrollment: UnavailableEnrollment(),
       verifier: UnavailableVerifier(),
     );

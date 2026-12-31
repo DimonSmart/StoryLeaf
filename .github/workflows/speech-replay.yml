@@ -1,0 +1,36 @@
+name: Local speech replay (Windows)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/speech-replay.yml'
+      - 'lib/infrastructure/parakeet_recognizer.dart'
+      - 'lib/domain/local_alignment.dart'
+      - 'lib/application/reading_session.dart'
+      - 'test/local_speech_replay_test.dart'
+      - 'tools/install_parakeet_windows.ps1'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+jobs:
+  replay:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Install reviewed model separately
+        run: ./tools/install_parakeet_windows.ps1 -Destination "$env:RUNNER_TEMP/parakeet-v3"
+      - name: Replay real readings and physical controls using native Windows ONNX runtime
+        run: |
+          $env:STORYLEAF_REAL_ASR = '1'
+          $env:STORYLEAF_MODEL_DIR = "$env:RUNNER_TEMP/parakeet-v3"
+          $env:STORYLEAF_SHERPA_LIB_DIR = Join-Path $env:PUB_CACHE 'hosted/pub.dev/sherpa_onnx_windows-1.13.4/windows'
+          $env:PATH = "$env:STORYLEAF_SHERPA_LIB_DIR;$env:PATH"
+          ffmpeg -version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test test/local_speech_replay_test.dart
