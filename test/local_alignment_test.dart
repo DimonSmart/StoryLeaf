@@ -170,4 +170,25 @@ void main() {
       expect(c.errors, isEmpty);
     },
   );
+  test(
+    'A short first partial can align at a goal starting mid-spread',
+    () async {
+      final edition = BookEdition.fromJson(
+        jsonDecode(
+          File('assets/books/tom-sawyer-1876-v1.json').readAsStringSync(),
+        ),
+      );
+      const goalStart = 178;
+      final alignment = await const LocalReadingAligner().open(
+        AlignmentConfig(config, edition, const WordRange(100, 300)),
+      );
+      final passage = edition.text(const WordRange(goalStart, goalStart + 8));
+      final result = await alignment.apply(
+        hypothesis(passage, 'mid-spread', finalResult: false),
+      );
+      expect(result.provisional, {
+        for (var i = goalStart; i < goalStart + 8; i++) i,
+      });
+    },
+  );
 }

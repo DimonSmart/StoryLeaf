@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ffi';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math';
@@ -346,7 +347,18 @@ void _recognizerIsolate((SendPort, String, String?) args) {
   final (ready, dir, library) = args;
   sherpa.OfflineRecognizer? recognizer;
   try {
-    sherpa.initBindings(library);
+    if (Platform.isWindows) {
+      // System32 can contain an older ONNX Runtime with the same DLL name.
+      // Load our pinned runtime from the app's bundle first, using its absolute
+      // path; this also makes the dependency available to the Sherpa C API.
+      final nativeDir = path.absolute(
+        library ?? path.dirname(Platform.resolvedExecutable),
+      );
+      DynamicLibrary.open(path.join(nativeDir, 'onnxruntime.dll'));
+      sherpa.initBindings(nativeDir);
+    } else {
+      sherpa.initBindings(library);
+    }
     recognizer = sherpa.OfflineRecognizer(
       sherpa.OfflineRecognizerConfig(
         model: sherpa.OfflineModelConfig(

@@ -45,7 +45,7 @@ class _LocalAlignment implements AlignmentSession {
   late int _cursor = _visible.start;
   late int _floor = _visible.start, _ceiling = _visible.end;
   final _finalized = <String>{};
-  bool _cancelled = false;
+  bool _cancelled = false, _hasFinalAnchor = false;
   _LocalAlignment(this.config);
 
   @override
@@ -55,11 +55,15 @@ class _LocalAlignment implements AlignmentSession {
       _floor = range.start;
       _ceiling = range.end;
       _cursor = range.start;
+      _hasFinalAnchor = false;
     } else {
       _floor = min(_floor, range.start);
       _ceiling = max(_ceiling, range.end);
       // Returning to a previous page is allowed and unique evidence is deduped.
-      if (range.end <= _cursor) _cursor = range.start;
+      if (range.end <= _cursor) {
+        _cursor = range.start;
+        _hasFinalAnchor = false;
+      }
     }
     _visible = range;
   }
@@ -82,9 +86,15 @@ class _LocalAlignment implements AlignmentSession {
     // Bounded semi-global alignment against the currently read pages around
     // the committed cursor. Never search the entire book for isolated words.
     final start = max(_floor, _cursor - 8);
+    // The first words may be read from anywhere on the displayed spread,
+    // e.g. a goal whose exact start is in the middle of a page. After the
+    // first final anchor, restrict search to a bounded forward neighborhood.
+    final lookAhead = _hasFinalAnchor
+        ? max(20, hypothesis.length * 3 + 12)
+        : 512;
     final end = min(
       min(_ceiling, config.book.words.length),
-      _cursor + max(20, hypothesis.length * 3 + 12),
+      _cursor + lookAhead,
     );
     if (end <= start) return const AlignmentUpdate();
     final reference = <_Lexeme>[
@@ -130,6 +140,7 @@ class _LocalAlignment implements AlignmentSession {
     if (!update.isFinal)
       return AlignmentUpdate(position: last, provisional: confirmed);
     _cursor = max(_cursor, last + 1);
+    _hasFinalAnchor = true;
     final facts = <AlignmentFact>[];
     for (final word in confirmed) {
       final times = hits[word]!;

@@ -17,7 +17,7 @@ class ScriptedRecognizer implements SpeechRecognizer {
 }
 
 class _ScriptedSpeechSession implements SpeechSession {
-  final _updates = StreamController<RecognitionUpdate>();
+  final _updates = StreamController<RecognitionUpdate>.broadcast();
   @override
   Stream<RecognitionUpdate> get updates => _updates.stream;
   @override

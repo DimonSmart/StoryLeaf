@@ -55,7 +55,7 @@ On Windows 10/11 x64 install Flutter's [Windows development prerequisites](https
 flutter pub get
 flutter run -d windows -t lib/main.dart
 flutter run -d windows -t lib/main_demo.dart
-flutter test integration_test -d windows
+flutter test integration_test/reading_app_test.dart -d windows
 flutter build windows --release -t lib/main.dart
 ```
 
@@ -74,7 +74,7 @@ flutter run -d windows -t lib/main.dart
 
 The installer downloads the reviewed [Parakeet TDT v3 INT8 sherpa-onnx export](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2), checks SHA-256 (download ~465.5 MiB), and extracts ~641 MiB into `%APPDATA%/com.dimonsmart/StoryLeaf/speech-models/parakeet-v3`. It does not upload data. Packaged Windows releases use the same directory; close and reopen StoryLeaf after model installation. Alternatively extract that exact archive anywhere and set `STORYLEAF_MODEL_DIR` in the environment before launching, or use `--dart-define=STORYLEAF_MODEL_DIR=/absolute/path` for development.
 
-The app checks the pinned model's required files before offering the microphone. Open **The Adventures of Tom Sawyer**, tap the centre of a page and choose **Start reading aloud**. The miniature wave shows actual input. Highlighted preliminary words can be revised; finalized accepted words persist. Pause or leave the reader to stop the microphone and flush the last utterance. Assign a goal in the parent area to see completion separately from ASR-estimated deviations. Minor errors/repetitions do not automatically prevent completion. The current model is **offline**, periodically decoding bounded audio prefixes in a background isolate; it is not native streaming and visual latency is not yet calibrated.
+The app checks the pinned model's required files before offering the microphone. Open **The Adventures of Tom Sawyer**, tap the centre of a page and choose **Start reading aloud**. The miniature wave shows actual input. Highlighted preliminary words can be revised; finalized accepted words persist. Pause or leave the reader to stop the microphone and flush the last utterance. Assign a goal in the parent area to see completion separately from ASR-estimated deviations. To reproduce the first Speech Lab passage in the app, choose Tom Sawyer → parent daily plan → Custom range, Start at word **179**, Last word **321** (143 words); preview the first line “The old lady pulled her spectacles down…” and start that goal. Minor errors/repetitions do not automatically prevent completion. The current model is **offline**, periodically decoding bounded audio prefixes in a background isolate; it is not native streaming and visual latency is not yet calibrated.
 
 Linux development: extract the same archive into the application's support directory `speech-models/parakeet-v3` or set `STORYLEAF_MODEL_DIR`. Android/iOS builds include the corresponding native runtime, but the model is not bundled: for development manually copy the model to the app's support directory (Android debug `adb run-as com.dimonsmart.storyleaf` or iOS simulator app container via `xcrun simctl get_app_container`). Physical mobile installation, memory, permission handling, and battery are still validation gates; there is no automatic production model downloader.
 

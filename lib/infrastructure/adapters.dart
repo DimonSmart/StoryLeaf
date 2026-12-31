@@ -86,6 +86,9 @@ class MicrophoneSource implements AudioSource {
           cursor += 320;
         }
       }
+      if (_active) {
+        throw StateError('Microphone stream interrupted');
+      }
     } finally {
       if (_active) {
         _active = false;

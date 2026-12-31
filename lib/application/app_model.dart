@@ -319,7 +319,13 @@ class StoryModel extends ChangeNotifier {
 
   Future<void> reset({bool confirmedLostPin = false}) async {
     if (!parent && !confirmedLostPin) return;
+    ++_readingRequest;
+    await _readingOperation;
     await session?.cancel();
+    await _disposeAudio();
+    session = null;
+    _microphone = null;
+    await refresh();
     if (profile != null) await templates.delete(profile!.id);
     await store.erase();
     profile = null;
@@ -339,10 +345,14 @@ class StoryModel extends ChangeNotifier {
 
   Future<void> _disposeAudio() async {
     final source = _microphone;
-    if (source is MicrophoneSource) {
-      await source.dispose();
-    } else {
-      await source?.stop();
+    try {
+      if (source is MicrophoneSource) {
+        await source.dispose();
+      } else {
+        await source?.stop();
+      }
+    } catch (_) {
+      readingError ??= 'Microphone interrupted';
     }
   }
 
