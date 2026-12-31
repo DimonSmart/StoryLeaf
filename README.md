@@ -19,6 +19,8 @@ This is **Stage A**, a functional local reader and parent workflow. Automated sp
 - Parent PIN, daily word/page/chapter/range goals, manual parent confirmation, date-scoped progress and analytics.
 - No account, server, ads or cloud; no recorded voice.
 
+**Collect real speech examples:** [Speech Lab experiment instructions](experiments/speech-lab/README.md) · [exact text to read aloud](experiments/speech-lab/fixtures/tom-sawyer-en-001.txt). Place recordings in `experiments/speech-lab/recordings/tom-sawyer-en-001/` (ignored by Git).
+
 ## Start
 
 Pinned Flutter **3.50.4** / Dart 3.14.4. Android 10+; iOS/iPadOS 16+. Physical device verification is tracked separately in [acceptance](docs/ACCEPTANCE.md).
