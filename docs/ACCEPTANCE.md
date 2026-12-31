@@ -25,3 +25,9 @@ Local: 20 executable tests (including multi-scenario widget tests), one opt-in c
 ## Windows x64 desktop verification
 
 The verification workflow builds the unchanged normal and synthetic demo entry points as Windows Release executables, tests the native reader and SQLite through Flutter integration tests, and checks startup of each release build in a fresh CI profile. Each archive contains the full executable bundle and the pinned SQLite DLL. This does not constitute a physical Windows audio, visual-quality, speech-recognition, accessibility, or performance test.
+
+## Experimental real English speech integration
+
+The previous Stage A ledger is historical. See [the real application replay results](../experiments/speech-lab/results/app-replay.md). The normal application can now use explicitly installed Parakeet TDT v3 INT8 and local reference alignment; missing or unsupported models remain unavailable. Captured audio is ephemeral, and preliminary words are not saved. The separate replay workflow exercises the two adult-volunteer Speech Lab recordings and two derived controls through the same speech/session/SQLite path. The unit/UI suite covers previous partial replacement, legitimate printed repetition, insertion/retry deduplication, explicit start, preliminary wave, keyboard page navigation, and pause with final persistence.
+
+No actual child-speech accuracy, physical Windows microphone, mobile performance or real speaker verification is claimed. Replay latency is measured in an accelerated controlled input, not a physical-device user experience benchmark.

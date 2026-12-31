@@ -45,6 +45,7 @@ class ReadingSessionController {
   DateTime? _startedAt;
   int _captureOffset = 0;
   bool _active = false;
+  bool _finishing = false;
   Future<void> _queue = Future.value();
   int _generation = 0;
   bool get active => _active;
@@ -87,12 +88,17 @@ class ReadingSessionController {
     return speech.ready ? aligner.checkAvailability(book.language) : speech;
   }
 
-  Future<void> start(WordRange visible, {AudioSource? audio}) async {
+  Future<void> start(
+    WordRange visible, {
+    AudioSource? audio,
+    bool Function()? stillWanted,
+  }) async {
     if (_active) return;
     if (!(await availability()).ready) {
       throw StateError('Recognition unavailable');
     }
     _generation++;
+    _finishing = false;
     _audioQueued = 0;
     _pcmLevel = 0;
     _receivingAudio = false;
@@ -115,7 +121,12 @@ class ReadingSessionController {
     provisional = {};
     error = null;
     _alignment = await aligner.open(AlignmentConfig(cfg, book, visible));
-    _speech = await recognizer.open(cfg, book.language);
+    try {
+      _speech = await recognizer.open(cfg, book.language);
+    } catch (_) {
+      await _alignment?.cancel();
+      rethrow;
+    }
     if (profile.voiceRequired && verifier != null) {
       final template = voiceTemplate;
       if (template != null &&
@@ -125,7 +136,28 @@ class ReadingSessionController {
         _voiceUnavailable = true;
       }
     }
+    if (stillWanted?.call() == false) {
+      await _speech?.cancel();
+      await _speaker?.cancel();
+      await _alignment?.cancel();
+      return;
+    }
+    try {
+      await store.startSession(cfg.sessionId, profile.id, book.id, now);
+      await store.markMeasured(profile.id, book.id, LocalDay.at(now).date);
+    } catch (_) {
+      await _speech?.cancel();
+      await _speaker?.cancel();
+      await _alignment?.cancel();
+      rethrow;
+    }
     _active = true;
+    // Opening the database/model can take time. Never start a microphone
+    // after a stop or lifecycle transition while the engine was preparing.
+    if (stillWanted?.call() == false) {
+      await cancel();
+      return;
+    }
     _speakerUpdates = _speaker?.updates.listen(
       (v) {
         unawaited(acceptVoice(v));
@@ -136,63 +168,58 @@ class ReadingSessionController {
       },
     );
 
-    _recognition = _speech!.updates.listen(
-      (u) {
-        unawaited(_schedule(() => _apply(u)));
-      },
-      onError: (Object e) {
-        error = 'Recognition interrupted';
-        onChanged();
-        unawaited(cancel());
-      },
-    );
+    _recognition = _speech!.updates.listen((u) {
+      unawaited(_schedule(() => _apply(u)));
+    }, onError: (Object e) => unawaited(_interrupt('Recognition interrupted')));
     if (audio != null) {
       _source = audio;
-      _audio = audio
-          .start(cfg)
-          .listen(
-            (chunk) {
-              // Bound the number of queued PCM chunks. Dropped samples are
-              // explicit gaps and therefore not eligible for evidence.
-              if (!_valid(chunk.config)) return;
-              _updateAudioLevel(chunk);
-              if (chunk.gap || _audioQueued >= 64) {
-                _gaps.add(SampleInterval(chunk.startSample, chunk.endSample));
-                return;
+      _audio = audio.start(cfg).listen(
+        (chunk) {
+          // Bound the number of queued PCM chunks. Dropped samples are
+          // explicit gaps and therefore not eligible for evidence.
+          if (!_valid(chunk.config)) return;
+          _updateAudioLevel(chunk);
+          if (chunk.gap || _audioQueued >= 64) {
+            _gaps.add(SampleInterval(chunk.startSample, chunk.endSample));
+            return;
+          }
+          _audioQueued++;
+          unawaited(
+            _schedule(() async {
+              try {
+                if (_valid(chunk.config)) {
+                  await _speech!.accept(chunk);
+                  await _speaker?.accept(chunk);
+                }
+              } finally {
+                _audioQueued--;
               }
-              _audioQueued++;
-              unawaited(
-                _schedule(() async {
-                  try {
-                    if (_valid(chunk.config)) {
-                      await _speech!.accept(chunk);
-                      await _speaker?.accept(chunk);
-                    }
-                  } finally {
-                    _audioQueued--;
-                  }
-                }),
-              );
-            },
-            onError: (Object e) {
-              error = 'Microphone interrupted';
-              onChanged();
-              unawaited(cancel());
-            },
+            }),
           );
+        },
+        onError: (Object e) => unawaited(_interrupt('Microphone interrupted')),
+      );
     }
-    await store.startSession(cfg.sessionId, profile.id, book.id, now);
-    await store.markMeasured(profile.id, book.id, LocalDay.at(now).date);
     onChanged();
   }
 
   Future<void> _schedule(Future<void> Function() task) {
     final next = _queue.then((_) => task());
     _queue = next.catchError((Object e) {
-      error = 'Reading interrupted';
-      onChanged();
+      unawaited(_interrupt('Reading interrupted'));
     });
-    return next;
+    return _queue;
+  }
+
+  Future<void> _interrupt(String message) async {
+    error = message;
+    onChanged();
+    try {
+      await cancel();
+    } catch (_) {
+      // Preserve the interrupted state even if the repository cannot record it.
+      onChanged();
+    }
   }
 
   bool _valid(AudioConfig c) =>
@@ -319,17 +346,23 @@ class ReadingSessionController {
     }
   }
 
-  void setVisibleRange(WordRange range) => _alignment?.setVisibleRange(range);
+  void setVisibleRange(WordRange range) {
+    if (!_finishing) _alignment?.setVisibleRange(range);
+  }
+
   Future<void> finish() async {
-    if (!_active) return;
+    if (!_active || _finishing) return;
+    _finishing = true;
     _receivingAudio = false;
     onChanged();
     await _source?.stop();
     await _audio?.cancel();
     await _queue;
+    if (!_active) return;
     await _speech?.finish();
     await _speaker?.finish();
     await _queue;
+    if (!_active) return;
     final finalUpdate = await _alignment!.finish();
     await _persist(finalUpdate.facts);
     await _recognition?.cancel();
@@ -350,8 +383,12 @@ class ReadingSessionController {
     if (!_active) return;
     _active = false;
     _generation++;
-    await _audio?.cancel();
-    await _source?.stop();
+    try {
+      await _audio?.cancel();
+      await _source?.stop();
+    } catch (_) {
+      error ??= 'Microphone interrupted';
+    }
     await _recognition?.cancel();
     await _speech?.cancel();
     await _speakerUpdates?.cancel();

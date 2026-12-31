@@ -1,0 +1,35 @@
+name: Local speech replay (Windows)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/speech-replay.yml'
+      - 'lib/infrastructure/parakeet_recognizer.dart'
+      - 'lib/domain/local_alignment.dart'
+      - 'lib/application/reading_session.dart'
+      - 'test/local_speech_replay_test.dart'
+      - 'integration_test/local_speech_replay_test.dart'
+      - 'tools/install_parakeet_windows.ps1'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+jobs:
+  replay:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Install local test-only FFmpeg decoder
+        run: choco install ffmpeg --yes --no-progress
+      - name: Install reviewed model separately
+        run: ./tools/install_parakeet_windows.ps1 -Destination "$env:RUNNER_TEMP/parakeet-v3"
+      - name: Replay real readings and physical controls using native Windows ONNX runtime
+        run: |
+          ffmpeg -version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test integration_test/local_speech_replay_test.dart -d windows "--dart-define=STORYLEAF_MODEL_DIR=$env:RUNNER_TEMP/parakeet-v3" "--dart-define=STORYLEAF_TEST_FIXTURE_ROOT=$((Get-Location).Path)"

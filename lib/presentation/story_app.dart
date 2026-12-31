@@ -605,13 +605,21 @@ class BookDetails extends StatelessWidget {
         Center(child: Text(b.author)),
         Center(child: Text('${b.words.length} ${m.t('words', 'слов')}')),
         if (!m.demo)
-          Center(
-            child: Text(
-              m.t(
-                'Free reading; automatic tracking unavailable',
-                'Свободное чтение; автоматическое отслеживание недоступно',
+          FutureBuilder<EngineAvailability>(
+            future: m.recognizer.checkAvailability(b.language),
+            builder: (context, snapshot) => Center(
+              child: Text(
+                snapshot.data?.ready == true
+                    ? m.t(
+                        'Free reading or local read-aloud tracking',
+                        'Свободное чтение или локальное отслеживание вслух',
+                      )
+                    : m.t(
+                        'Free reading; automatic tracking unavailable',
+                        'Свободное чтение; автоматическое отслеживание недоступно',
+                      ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
             ),
           ),
         const SizedBox(height: 14),

@@ -57,7 +57,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - name: Native Windows integration test
-        run: flutter test integration_test -d windows
+        run: flutter test integration_test/reading_app_test.dart -d windows
       - name: Build and verify Windows normal release
         run: |
           flutter build windows --release --target lib/main.dart

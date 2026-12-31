@@ -3,7 +3,7 @@
 param([Parameter(Mandatory)][ValidateSet('normal', 'demo')][string]$Mode)
 $ErrorActionPreference = 'Stop'
 $release = (Resolve-Path 'build/windows/x64/runner/Release').Path
-foreach ($file in @('storyleaf.exe', 'flutter_windows.dll', 'sqlite3.dll', 'data/app.so')) {
+foreach ($file in @('storyleaf.exe', 'flutter_windows.dll', 'sqlite3.dll', 'sherpa-onnx-c-api.dll', 'onnxruntime.dll', 'data/app.so')) {
     if (!(Test-Path (Join-Path $release $file) -PathType Leaf)) {
         throw "Release bundle is missing $file"
     }

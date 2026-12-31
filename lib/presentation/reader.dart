@@ -521,7 +521,18 @@ class _ReaderScreenState extends State<ReaderScreen>
               FutureBuilder<EngineAvailability>(
                 future: engineAvailability,
                 builder: (context, snapshot) {
-                  if (snapshot.data?.ready == true)
+                  if (m.readingBusy) {
+                    return TextButton(
+                      onPressed: m.stopReading,
+                      child: Text(
+                        m.t(
+                          'Preparing or finishing local speech…',
+                          'Подготовка или завершение распознавания…',
+                        ),
+                      ),
+                    );
+                  }
+                  if (snapshot.data?.ready == true) {
                     return TextButton.icon(
                       onPressed: m.session?.active == true
                           ? m.stopReading
@@ -537,6 +548,18 @@ class _ReaderScreenState extends State<ReaderScreen>
                             : m.t('Start reading aloud', 'Начать чтение вслух'),
                       ),
                     );
+                  }
+                  final reason = snapshot.data?.reason;
+                  if (reason == 'Local Parakeet model not installed') {
+                    return Text(
+                      m.t(
+                        'Read freely · Install the local English speech model first',
+                        'Свободное чтение · Сначала установите локальную английскую модель',
+                      ),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 12),
+                    );
+                  }
                   return Text(
                     m.t(
                       'Read freely · Recognition currently unavailable',
@@ -547,7 +570,7 @@ class _ReaderScreenState extends State<ReaderScreen>
                   );
                 },
               ),
-            if (m.session?.error != null)
+            if (m.session?.error != null || m.readingError != null)
               Text(
                 m.t(
                   'Reading interrupted; resume when ready',
