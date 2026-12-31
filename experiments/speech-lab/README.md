@@ -58,7 +58,7 @@ experiments/speech-lab/
       speaker-02-natural.txt       # optional actual spoken transcript
 ```
 
-Use the same anonymous ID for both takes of a speaker. `.m4a`, `.wav`, `.mp3`,
+Use the same anonymous ID for both takes of a speaker. For multiple recordings in the same pace, use `reader-a-01-natural.mp3` and `reader-a-02-natural.mp3`; the prefix before the take number identifies the same speaker. The two existing Mike recordings follow this pattern and represent ONE speaker. `.m4a`, `.wav`, `.mp3`,
 `.flac`, `.ogg`, and `.webm` are accepted input filename extensions for the
 collection stage; do not convert the original just to match an extension.
 The transcription sidecar has the same stem as the audio and records words
@@ -78,7 +78,7 @@ missing transcript sidecars. It does not run ASR or read voice contents.
 ## 4. Run the research after collection
 
 The current Stage A app does **not** contain a real Parakeet/Whisper analyzer.
-The next independent Speech Lab run will decode the saved source audio locally,
+The independent Speech Lab runner decodes the saved source audio locally,
 use the same 143-word fixture for alignment, and retain actual transcripts for
 metrics. The original source audio remains untouched. Follow [IDD-0006](../../.idd/intent/IDD-0006.spike-speech-lab.md)
 for the model evaluation. Keep non-public voice data and raw participant metadata
@@ -89,4 +89,51 @@ outside the repository and CI artifacts.
   Keep speakers held out across tuning and validation. Adult recordings check
   development behavior; they do not establish accuracy on children's speech.
 
-The reference, recording instructions and input checker do not implement a recognizer or enable production speech measurement.
+The experiment is independent of the app and does not enable production speech
+measurement. On a local computer with Python 3.12 and FFmpeg:
+
+```bash
+python -m venv .speech-venv
+# Activate the venv (Windows: .speech-venv\Scripts\activate.bat)
+python -m pip install -r experiments/speech-lab/requirements.txt
+```
+
+Download/extract the [sherpa-onnx Parakeet TDT 0.6B v3 INT8 archive](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2)
+in a directory outside the repository. Keep the weights and `ort.config` next
+to the encoder. NVIDIA's [model card](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3)
+lists CC BY 4.0; the sherpa-onnx runtime is Apache 2.0. Use the same exact
+package and weights hashes recorded by the runner for reproducibility.
+
+```bash
+python experiments/speech-lab/run_experiment.py --backend parakeet --model-dir PATH_TO_EXTRACTED_MODEL --threads 4 --negative-controls --output PATH_OUTSIDE_REPO/parakeet.json
+```
+
+For the independent Whisper control, download the
+[Systran faster-whisper-small.en model](https://huggingface.co/Systran/faster-whisper-small.en)
+to a local directory (model weights only; MIT license), then run:
+
+```bash
+python experiments/speech-lab/run_experiment.py --backend whisper --model-dir PATH_TO_WHISPER_MODEL --threads 4 --output PATH_OUTSIDE_REPO/whisper.json
+```
+
+The optional `--negative-controls` cuts the first real recording in memory (an incomplete prefix and a long middle omission); it never modifies the originals.
+
+The runner passes audio only to local inference. Output contains model hypotheses,
+book alignment, timing, retrospective progress, and a **provisional** completion
+decision. Book edit rate is not ASR WER. With an independently reviewed actual
+spoken transcript sidecar (not the book reference or unreviewed ASR hypothesis),
+a separate recognition comparison is possible.
+
+Completion is independent of quality: minor omissions, substitutions and
+repeated phrases affect quality, not whether a sufficiently covered excerpt
+was completed. The experimental policy requires 90% matched positions,
+start/end anchors, and no unmatched run longer than eight words. It credits the
+full assignment only if complete; otherwise credits matched positions. These
+are hypotheses for more experiments, not calibrated production thresholds.
+
+```bash
+cd experiments/speech-lab
+python -m unittest -v test_experiment.py
+```
+
+First recorded result: [experiment report](results/first-run.md) and [machine-readable results](results/first-run.json).
