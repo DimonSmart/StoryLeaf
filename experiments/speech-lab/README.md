@@ -26,10 +26,11 @@ for this first baseline. No special microphone or app is required.
 - Use one audio file per take, with anonymous IDs such as `speaker-01-natural.m4a` and
   `speaker-01-slow.m4a`. Preserve original audio; record language/accent, noisy/quiet
   environment and approximate microphone distance only if the volunteer agrees.
-- Explain the purpose and obtain consent before recording; keep audio and personal
-  metadata private outside Git/GitHub/CI, including consent and actual transcripts.
-  Store the files in the local `recordings/tom-sawyer-en-001/` directory.
-  The directory and everything inside it (except the top-level README) are ignored.
+- Explain the purpose and obtain consent before recording. Store the files in
+  `recordings/tom-sawyer-en-001/`. This folder is tracked normally by Git.
+  Commit only samples whose speakers explicitly agreed to public distribution;
+  keep non-public audio, consent records, personal metadata and non-public
+  transcripts outside the checkout. The repository is public.
 
 From the repository root, create the folder once:
 
@@ -46,7 +47,7 @@ experiments/speech-lab/
   fixtures/
     tom-sawyer-en-001.txt           # identical reference for everyone
     tom-sawyer-en-001.json          # hash and source metadata
-  recordings/                      # private, local files only
+  recordings/                      # approved public samples
     README.md
     tom-sawyer-en-001/
       speaker-01-natural.m4a
@@ -80,12 +81,12 @@ The current Stage A app does **not** contain a real Parakeet/Whisper analyzer.
 The next independent Speech Lab run will decode the saved source audio locally,
 use the same 143-word fixture for alignment, and retain actual transcripts for
 metrics. The original source audio remains untouched. Follow [IDD-0006](../../.idd/intent/IDD-0006.spike-speech-lab.md)
-for the model evaluation; keep generated metrics and raw voices in private local
-storage. Do not copy real recordings into Git or the CI artifacts.
+for the model evaluation. Keep non-public voice data and raw participant metadata
+outside the repository and CI artifacts.
 - For ASR testing, compare hypotheses against the actual spoken transcript for WER,
   and separately compare alignment to this intended book text for reading coverage,
   skips, repeats and false completion. Reading errors are not ASR errors.
   Keep speakers held out across tuning and validation. Adult recordings check
   development behavior; they do not establish accuracy on children's speech.
 
-The repository contains only the reference, instructions and input checker; no recordings, recognizer, performance claim or production speech enablement.
+The reference, recording instructions and input checker do not implement a recognizer or enable production speech measurement.
