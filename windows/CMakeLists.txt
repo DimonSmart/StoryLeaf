@@ -94,9 +94,10 @@ endif()
 if(DEFINED FLUTTER_TARGET_PLATFORM AND NOT FLUTTER_TARGET_PLATFORM STREQUAL "windows-x64")
   message(FATAL_ERROR "StoryLeaf currently packages Windows x64 only.")
 endif()
-include("${FLUTTER_MANAGED_DIR}/ephemeral/generated_config.cmake")
+get_directory_property(STORYLEAF_FLUTTER_ROOT
+  DIRECTORY "${FLUTTER_MANAGED_DIR}" DEFINITION FLUTTER_ROOT)
 execute_process(
-  COMMAND "${FLUTTER_ROOT}/bin/cache/dart-sdk/bin/dart.exe"
+  COMMAND "${STORYLEAF_FLUTTER_ROOT}/bin/cache/dart-sdk/bin/dart.exe"
     "--packages=${CMAKE_CURRENT_SOURCE_DIR}/../.dart_tool/package_config.json"
     "${CMAKE_CURRENT_SOURCE_DIR}/../tools/windows_sqlite_path.dart"
   WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
@@ -106,6 +107,9 @@ execute_process(
 if(NOT SQLITE_PATH_RESULT EQUAL 0 OR NOT EXISTS "${SQLITE_DLL}")
   message(FATAL_ERROR "SQLite DLL not found. Run flutter pub get first.")
 endif()
+# CMake's generated install script must not interpret Windows backslashes as
+# escape sequences (e.g. C:\Users). Convert to CMake's forward-slash spelling.
+file(TO_CMAKE_PATH "${SQLITE_DLL}" SQLITE_DLL)
 install(FILES "${SQLITE_DLL}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
   COMPONENT Runtime)
 
