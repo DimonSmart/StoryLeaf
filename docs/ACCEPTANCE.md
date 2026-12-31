@@ -21,3 +21,7 @@ This is a test ledger against the supplied specification §§13.1 and 14, not a 
 The product flows are functional, not a scaffold. The unrun exhaustive matrix and real-device checks remain explicit release gates; simulator builds do not imply signed iPhone installation. The chosen default reader is immersive and manually navigated; speech controls appear on demand, without invented coverage.
 
 Local: 20 executable tests (including multi-scenario widget tests), one opt-in capture test; golden tests compare the actual Flutter entry UI. Analyzer has no errors/warnings, informational SDK Material API deprecations only. Pinned Flutter 3.50.4 is compatible with the selected paper_curl graphics package.
+
+## Windows x64 desktop verification
+
+The verification workflow builds the unchanged normal and synthetic demo entry points as Windows Release executables, tests the native reader and SQLite through Flutter integration tests, and checks startup of each release build in a fresh CI profile. Each archive contains the full executable bundle and the pinned SQLite DLL. This does not constitute a physical Windows audio, visual-quality, speech-recognition, accessibility, or performance test.

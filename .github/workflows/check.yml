@@ -45,3 +45,35 @@ jobs:
       - run: flutter pub get
       - run: flutter build ios --simulator --debug --target lib/main.dart
       - run: flutter build ios --simulator --debug --target lib/main_demo.dart
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Native Windows integration test
+        run: flutter test integration_test -d windows
+      - name: Build and verify Windows normal release
+        run: |
+          flutter build windows --release --target lib/main.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tools/windows_release_smoke.ps1 -Mode normal
+          Compress-Archive -Path 'build/windows/x64/runner/Release/*' -DestinationPath "$env:RUNNER_TEMP/storyleaf-windows-normal-x64.zip"
+      - name: Build and verify Windows synthetic demo release
+        run: |
+          flutter build windows --release --target lib/main_demo.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tools/windows_release_smoke.ps1 -Mode demo
+          Compress-Archive -Path 'build/windows/x64/runner/Release/*' -DestinationPath "$env:RUNNER_TEMP/storyleaf-windows-demo-x64.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: storyleaf-windows-x64
+          path: |
+            ${{ runner.temp }}/storyleaf-windows-normal-x64.zip
+            ${{ runner.temp }}/storyleaf-windows-demo-x64.zip
+          if-no-files-found: error
