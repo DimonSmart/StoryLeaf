@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,7 @@ import 'package:storyleaf/infrastructure/adapters.dart';
 import 'package:storyleaf/infrastructure/store.dart';
 import 'package:storyleaf/presentation/story_app.dart';
 import 'package:storyleaf/presentation/reader.dart';
+import 'package:storyleaf/presentation/page_turn.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -35,6 +37,12 @@ void main() {
     );
     await m.initialize();
     await m.createProfile('Test reader', '1234');
+    if (Platform.isWindows) {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1024, 768);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+    }
     await tester.pumpWidget(StoryApp(m));
     await tester.pumpAndSettle();
     expect(find.text('Your bookshelf'), findsOneWidget);
@@ -42,6 +50,25 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Read'));
     await tester.pumpAndSettle();
+    if (Platform.isWindows) {
+      // A real desktop mouse drag through the reader's existing curl widget.
+      final turn = find.byType(PageTurnView);
+      expect(tester.widget<PageTurnView>(turn).next, isNotNull);
+      final bounds = tester.getRect(turn);
+      await tester.pump(const Duration(milliseconds: 200));
+      final drag = await tester.startGesture(
+        Offset(bounds.right - 45, bounds.center.dy),
+        kind: PointerDeviceKind.mouse,
+      );
+      await drag.moveTo(Offset(bounds.right - 100, bounds.center.dy));
+      await tester.pump(const Duration(milliseconds: 80));
+      await drag.moveTo(Offset(bounds.left + 40, bounds.center.dy));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull);
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(m.bookmarks[m.books.last.id] ?? 0, greaterThan(0));
+    }
     await tester.tapAt(tester.getCenter(find.byType(ReaderScreen)));
     await tester.pumpAndSettle();
     expect(
