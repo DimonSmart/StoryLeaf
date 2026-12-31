@@ -1,0 +1,2829 @@
+{
+  "sherpa_onnx": "2.0.4",
+  "embedding_dim": 256,
+  "model_sha256": "6928c40c3b5c695352998c261cb6f2250c4e52a991e324c0f63c2e10fe7c31f8",
+  "vad_sha256": "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6",
+  "runs": [
+    {
+      "chunk_seconds": 3,
+      "recordings": {
+        "Mike-01-natural.mp3": {
+          "label": "Mike",
+          "seconds": 101.544,
+          "voiced_seconds": 95.218,
+          "chunks": 31,
+          "sha256": "1b88b55aafc56d8170a7fe7c3b5313c915fab28748e5ccb460432ce98c6b580e"
+        },
+        "Mike-02-natural.mp3": {
+          "label": "Mike",
+          "seconds": 99.96,
+          "voiced_seconds": 86.388,
+          "chunks": 28,
+          "sha256": "ac379c544d8c0f300d5aad4a55874e13424ab7c944f1bdb2a02adfc717c6a84b"
+        },
+        "Tanya-01-natural.mp3.mp3": {
+          "label": "Tanya",
+          "seconds": 81.624,
+          "voiced_seconds": 71.942,
+          "chunks": 23,
+          "sha256": "89bdcdaa392a69276d779a194e9840c3c23d71c22dd7401eb61c7a67d4aeff72"
+        },
+        "Vika-01-natural.mp3.mp3": {
+          "label": "Vika",
+          "seconds": 85.008,
+          "voiced_seconds": 63.728,
+          "chunks": 21,
+          "sha256": "4314196e9203173145f0337a246be7471a54fdcda7d5648e66eb103c84ee5f02"
+        },
+        "Vika-02-natural.mp3.mp3": {
+          "label": "Vika",
+          "seconds": 73.344,
+          "voiced_seconds": 61.044,
+          "chunks": 20,
+          "sha256": "5de711da13149b10bba8cf4e9b8bc53a492d2f193bbbc6282b425a95f3987a94"
+        }
+      },
+      "calibration": {
+        "genuine": {
+          "n": 36,
+          "min": 0.631738739019293,
+          "mean": 0.7515242146470373,
+          "max": 0.8376162190737872,
+          "p05": 0.6759082307679822,
+          "p95": 0.8313699880981125
+        },
+        "impostor": {
+          "n": 72,
+          "min": 0.03047969140654779,
+          "mean": 0.2769052129331408,
+          "max": 0.5714283153942207,
+          "p05": 0.09960243841030632,
+          "p95": 0.5171683657511766
+        },
+        "exploratory_threshold": 0.6015835272067569
+      },
+      "heldout_all": {
+        "genuine": {
+          "n": 87,
+          "min": 0.5461537176680715,
+          "mean": 0.7265400979832338,
+          "max": 0.8377810456266698,
+          "p05": 0.6351062531243381,
+          "p95": 0.8112837292852604
+        },
+        "impostor": {
+          "n": 174,
+          "min": 0.018149282737490575,
+          "mean": 0.30220492744690064,
+          "max": 0.6442370443234189,
+          "p05": 0.10282809102654947,
+          "p95": 0.5568346239290348
+        },
+        "correct_top1": 87,
+        "queries": 87,
+        "false_accepts": 1,
+        "false_rejects": 3
+      },
+      "heldout_independent_takes": {
+        "genuine": {
+          "n": 48,
+          "min": 0.579281253000137,
+          "mean": 0.7109257705201651,
+          "max": 0.8340760365952036,
+          "p05": 0.6317555873101554,
+          "p95": 0.8077642452983118
+        },
+        "impostor": {
+          "n": 96,
+          "min": 0.056331672074159185,
+          "mean": 0.31141196667671944,
+          "max": 0.6442370443234189,
+          "p05": 0.10786006081122726,
+          "p95": 0.5612681531486279
+        },
+        "correct_top1": 48,
+        "queries": 48,
+        "false_accepts": 1,
+        "false_rejects": 2
+      },
+      "pairwise_chunks": {
+        "Mike-01-natural.mp3": {
+          "Mike-01-natural.mp3": {
+            "n": 465,
+            "min": 0.33294371927350574,
+            "mean": 0.5576307013740852,
+            "max": 0.7548729392488737,
+            "p05": 0.41021585055928894,
+            "p95": 0.6699057943318779
+          },
+          "Mike-02-natural.mp3": {
+            "n": 868,
+            "min": 0.22737950091064024,
+            "mean": 0.5120948617223207,
+            "max": 0.7212009005875131,
+            "p05": 0.373012612933075,
+            "p95": 0.6340150914352882
+          },
+          "Tanya-01-natural.mp3.mp3": {
+            "n": 713,
+            "min": -0.09094272162220517,
+            "mean": 0.13384888892375157,
+            "max": 0.33881381102960395,
+            "p05": 0.012156662766056975,
+            "p95": 0.25125313072973604
+          },
+          "Vika-01-natural.mp3.mp3": {
+            "n": 651,
+            "min": 0.09467413399026929,
+            "mean": 0.3855180014791352,
+            "max": 0.5895956868805997,
+            "p05": 0.2527376373215248,
+            "p95": 0.5011064449365401
+          },
+          "Vika-02-natural.mp3.mp3": {
+            "n": 620,
+            "min": 0.14762929874000436,
+            "mean": 0.39804668264280607,
+            "max": 0.6451192639330805,
+            "p05": 0.25860999228131054,
+            "p95": 0.5421712056477139
+          }
+        },
+        "Mike-02-natural.mp3": {
+          "Mike-01-natural.mp3": {
+            "n": 868,
+            "min": 0.22737950091064024,
+            "mean": 0.5120948617223207,
+            "max": 0.7212009005875131,
+            "p05": 0.373012612933075,
+            "p95": 0.6340150914352882
+          },
+          "Mike-02-natural.mp3": {
+            "n": 378,
+            "min": 0.30157746554412,
+            "mean": 0.5855339765816922,
+            "max": 0.8018355087172016,
+            "p05": 0.4520411421040772,
+            "p95": 0.6966452501831784
+          },
+          "Tanya-01-natural.mp3.mp3": {
+            "n": 644,
+            "min": -0.055072743488700185,
+            "mean": 0.12433964999021556,
+            "max": 0.27417441998773734,
+            "p05": 0.017700805668226238,
+            "p95": 0.21473862266241564
+          },
+          "Vika-01-natural.mp3.mp3": {
+            "n": 588,
+            "min": 0.1287135966791831,
+            "mean": 0.3321299687668034,
+            "max": 0.5716274945201234,
+            "p05": 0.20430388734072252,
+            "p95": 0.45649752463661103
+          },
+          "Vika-02-natural.mp3.mp3": {
+            "n": 560,
+            "min": 0.07486424304788906,
+            "mean": 0.355450471149757,
+            "max": 0.6076472517147864,
+            "p05": 0.21380985245653134,
+            "p95": 0.4913695183641828
+          }
+        },
+        "Tanya-01-natural.mp3.mp3": {
+          "Mike-01-natural.mp3": {
+            "n": 713,
+            "min": -0.09094272162220517,
+            "mean": 0.13384888892375157,
+            "max": 0.33881381102960395,
+            "p05": 0.012156662766056975,
+            "p95": 0.25125313072973604
+          },
+          "Mike-02-natural.mp3": {
+            "n": 644,
+            "min": -0.055072743488700185,
+            "mean": 0.12433964999021559,
+            "max": 0.27417441998773734,
+            "p05": 0.017700805668226238,
+            "p95": 0.21473862266241564
+          },
+          "Tanya-01-natural.mp3.mp3": {
+            "n": 253,
+            "min": 0.44052875258167346,
+            "mean": 0.6355965353365809,
+            "max": 0.7724888022181837,
+            "p05": 0.5209781037429793,
+            "p95": 0.7307976162112776
+          },
+          "Vika-01-natural.mp3.mp3": {
+            "n": 483,
+            "min": -0.018418127238739083,
+            "mean": 0.17348123807332408,
+            "max": 0.3851596198359564,
+            "p05": 0.0712449890276362,
+            "p95": 0.29226890732245486
+          },
+          "Vika-02-natural.mp3.mp3": {
+            "n": 460,
+            "min": -0.013951186605131068,
+            "mean": 0.19065242757240908,
+            "max": 0.42535547473643065,
+            "p05": 0.08018194129452444,
+            "p95": 0.3209420407168795
+          }
+        },
+        "Vika-01-natural.mp3.mp3": {
+          "Mike-01-natural.mp3": {
+            "n": 651,
+            "min": 0.09467413399026929,
+            "mean": 0.3855180014791352,
+            "max": 0.5895956868805997,
+            "p05": 0.2527376373215248,
+            "p95": 0.5011064449365401
+          },
+          "Mike-02-natural.mp3": {
+            "n": 588,
+            "min": 0.1287135966791831,
+            "mean": 0.3321299687668034,
+            "max": 0.5716274945201234,
+            "p05": 0.20430388734072252,
+            "p95": 0.45649752463661103
+          },
+          "Tanya-01-natural.mp3.mp3": {
+            "n": 483,
+            "min": -0.018418127238739083,
+            "mean": 0.17348123807332408,
+            "max": 0.3851596198359564,
+            "p05": 0.0712449890276362,
+            "p95": 0.29226890732245486
+          },
+          "Vika-01-natural.mp3.mp3": {
+            "n": 210,
+            "min": 0.38248992842128404,
+            "mean": 0.6238712813082454,
+            "max": 0.7905473119054619,
+            "p05": 0.5006430613311657,
+            "p95": 0.7291175152741776
+          },
+          "Vika-02-natural.mp3.mp3": {
+            "n": 420,
+            "min": 0.36534682035247745,
+            "mean": 0.6346995134101475,
+            "max": 0.8129550243192449,
+            "p05": 0.5058731998775299,
+            "p95": 0.7605408687957008
+          }
+        },
+        "Vika-02-natural.mp3.mp3": {
+          "Mike-01-natural.mp3": {
+            "n": 620,
+            "min": 0.14762929874000436,
+            "mean": 0.39804668264280607,
+            "max": 0.6451192639330805,
+            "p05": 0.25860999228131054,
+            "p95": 0.5421712056477139
+          },
+          "Mike-02-natural.mp3": {
+            "n": 560,
+            "min": 0.07486424304788906,
+            "mean": 0.355450471149757,
+            "max": 0.6076472517147864,
+            "p05": 0.21380985245653134,
+            "p95": 0.4913695183641828
+          },
+          "Tanya-01-natural.mp3.mp3": {
+            "n": 460,
+            "min": -0.013951186605131068,
+            "mean": 0.19065242757240908,
+            "max": 0.42535547473643065,
+            "p05": 0.08018194129452444,
+            "p95": 0.3209420407168795
+          },
+          "Vika-01-natural.mp3.mp3": {
+            "n": 420,
+            "min": 0.36534682035247745,
+            "mean": 0.6346995134101477,
+            "max": 0.8129550243192449,
+            "p05": 0.5058731998775299,
+            "p95": 0.7605408687957008
+          },
+          "Vika-02-natural.mp3.mp3": {
+            "n": 190,
+            "min": 0.43881890076475993,
+            "mean": 0.6659951282104534,
+            "max": 0.8315208587865834,
+            "p05": 0.5464801673756122,
+            "p95": 0.7772740643683747
+          }
+        }
+      },
+      "query_scores": [
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.7664642304878291,
+            "Tanya": 0.20216976831548114,
+            "Vika": 0.5282665372441117
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.7555654895761121,
+            "Tanya": 0.22306818848404333,
+            "Vika": 0.43847561627710424
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.7573099835180566,
+            "Tanya": 0.19652066423043668,
+            "Vika": 0.46059450689793613
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.7289144021993396,
+            "Tanya": 0.18055755771537796,
+            "Vika": 0.45537758972794024
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.6820561978193868,
+            "Tanya": 0.08544932150912349,
+            "Vika": 0.45484206057445603
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.677506405545766,
+            "Tanya": 0.018149282737490575,
+            "Vika": 0.37333390265621574
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.7655724066174293,
+            "Tanya": 0.19174224804616552,
+            "Vika": 0.5232890123665737
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.7313727156431828,
+            "Tanya": 0.24503060995409817,
+            "Vika": 0.574996907936459
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.7748973441484828,
+            "Tanya": 0.2333855384676484,
+            "Vika": 0.5094244786648823
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.7797787313009168,
+            "Tanya": 0.23443130808437113,
+            "Vika": 0.46972022928145446
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.7597385594754771,
+            "Tanya": 0.25907640086454364,
+            "Vika": 0.4865457336601905
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.6996063041350697,
+            "Tanya": 0.28366576900793217,
+            "Vika": 0.4423252638798303
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.7326624533212596,
+            "Tanya": 0.19432770063683347,
+            "Vika": 0.3987551687380073
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.5461537176680715,
+            "Tanya": 0.17394261857622884,
+            "Vika": 0.4644022280342124
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.7496033569908676,
+            "Tanya": 0.22590340373943704,
+            "Vika": 0.4718022931922065
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.734107832768986,
+            "Tanya": 0.1444755163920086,
+            "Vika": 0.40929930686446114
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7045621058144141,
+            "Tanya": 0.1664676500867004,
+            "Vika": 0.5316369048861354
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6849046735529443,
+            "Tanya": 0.13600834153118746,
+            "Vika": 0.32937198649653204
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6574946813295899,
+            "Tanya": 0.13245972299149544,
+            "Vika": 0.3495528866761899
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7056836153888033,
+            "Tanya": 0.10767759443758324,
+            "Vika": 0.4254458682647469
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6624530406044439,
+            "Tanya": 0.14722489210992118,
+            "Vika": 0.43813895215804727
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6843269103904298,
+            "Tanya": 0.10792088293577526,
+            "Vika": 0.3973507279782424
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7443264083969978,
+            "Tanya": 0.12527725148621116,
+            "Vika": 0.4106261588917033
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.579281253000137,
+            "Tanya": 0.12607389287319481,
+            "Vika": 0.3373702201852839
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.693321780822599,
+            "Tanya": 0.22178867113558737,
+            "Vika": 0.34748907507327864
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7110934760845574,
+            "Tanya": 0.19058249519667592,
+            "Vika": 0.3451106678290794
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7063926419791118,
+            "Tanya": 0.1610245529249459,
+            "Vika": 0.41570476453272964
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7068786195260687,
+            "Tanya": 0.09396848541734931,
+            "Vika": 0.338112952873532
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6535742916882158,
+            "Tanya": 0.20034404354951862,
+            "Vika": 0.40391223060985304
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6588959073794296,
+            "Tanya": 0.18542311073722617,
+            "Vika": 0.4266855935596021
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6425747743054748,
+            "Tanya": 0.18385854540151242,
+            "Vika": 0.4059258460406569
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5956575610765404,
+            "Tanya": 0.08610084875450615,
+            "Vika": 0.3381137986628326
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6581282523827992,
+            "Tanya": 0.10116859495073513,
+            "Vika": 0.32764052818962863
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7553960936904618,
+            "Tanya": 0.20593485528296498,
+            "Vika": 0.4631224256549383
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.714456891806882,
+            "Tanya": 0.180681688554309,
+            "Vika": 0.4207818903068812
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6319054583324224,
+            "Tanya": 0.15838035126503747,
+            "Vika": 0.3898864393910954
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6557775477513375,
+            "Tanya": 0.056331672074159185,
+            "Vika": 0.41636788442567363
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6623863399191348,
+            "Tanya": 0.1769247256994895,
+            "Vika": 0.4244630987615395
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6621688104703345,
+            "Tanya": 0.17563048443104912,
+            "Vika": 0.32765580920877924
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6797854457180236,
+            "Tanya": 0.16381857220068785,
+            "Vika": 0.34300392709434346
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.727516235104251,
+            "Tanya": 0.18298513437841119,
+            "Vika": 0.44212106189717176
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6447108953937889,
+            "Tanya": 0.20890092850642825,
+            "Vika": 0.4431529204529248
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6687905830490738,
+            "Tanya": 0.11379398376002746,
+            "Vika": 0.4333607794684615
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6316748875289346,
+            "Tanya": 0.2165546995245972,
+            "Vika": 0.2678096004575887
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.15275955808708933,
+            "Tanya": 0.7820565595592358,
+            "Vika": 0.20267464485718895
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.13660035860259892,
+            "Tanya": 0.8377810456266698,
+            "Vika": 0.2043140783324367
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.15885771012754196,
+            "Tanya": 0.7920959320435854,
+            "Vika": 0.20273909989279484
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.11166283131396557,
+            "Tanya": 0.7613287201948359,
+            "Vika": 0.1751534539079716
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.20838873393770052,
+            "Tanya": 0.7495809975112501,
+            "Vika": 0.3587361282550756
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.10372166583660333,
+            "Tanya": 0.7392108621184738,
+            "Vika": 0.18165654085035585
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.1878042960610808,
+            "Tanya": 0.6757767420742499,
+            "Vika": 0.2754110144864902
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.0708018995755732,
+            "Tanya": 0.8199244109899468,
+            "Vika": 0.17814972478735766
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.16429447379819656,
+            "Tanya": 0.7684516097942238,
+            "Vika": 0.2276355614317644
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.21535968388550392,
+            "Tanya": 0.750614746547318,
+            "Vika": 0.27504752817177713
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.09053480601548579,
+            "Tanya": 0.7649286218460789,
+            "Vika": 0.2385537230283608
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.12620107944429002,
+            "Tanya": 0.7293398522809038,
+            "Vika": 0.2912468894118744
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.46561979575424683,
+            "Tanya": 0.19828744948524862,
+            "Vika": 0.7746866613156664
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.4973476111556387,
+            "Tanya": 0.12214049865326533,
+            "Vika": 0.7141070960617399
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.5647427458470635,
+            "Tanya": 0.21742958042983396,
+            "Vika": 0.7930759941509476
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.4718667993952572,
+            "Tanya": 0.16600889247789488,
+            "Vika": 0.7173799060957591
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.49269810210719917,
+            "Tanya": 0.09510562684901445,
+            "Vika": 0.7795680289635218
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.5114749769774372,
+            "Tanya": 0.14068977592572357,
+            "Vika": 0.7797247464584522
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.4874819202598718,
+            "Tanya": 0.25402619431599194,
+            "Vika": 0.6996090865798612
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.586989196458958,
+            "Tanya": 0.2507720073869492,
+            "Vika": 0.8113864310685488
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.48768099784059193,
+            "Tanya": 0.15626291792729768,
+            "Vika": 0.6766210291804489
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.4782052709546881,
+            "Tanya": 0.22640289162714067,
+            "Vika": 0.7149482361045572
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.5371256363363534,
+            "Tanya": 0.18809746977364006,
+            "Vika": 0.8110440917909207
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.45732767189272927,
+            "Tanya": 0.1799255691104657,
+            "Vika": 0.8340760365952036
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.544802300129994,
+            "Tanya": 0.16951238470945762,
+            "Vika": 0.7805750599698714
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.49768538766375386,
+            "Tanya": 0.1911210419310242,
+            "Vika": 0.7570572394651571
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.4935772793752783,
+            "Tanya": 0.23578274595792076,
+            "Vika": 0.8180168106718277
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5113691202651588,
+            "Tanya": 0.3236810019787367,
+            "Vika": 0.7893923159321563
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.40759209285912323,
+            "Tanya": 0.12115445105243924,
+            "Vika": 0.7597646913109176
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5662226084255721,
+            "Tanya": 0.26090731178289717,
+            "Vika": 0.8100903077505259
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.42613978121877605,
+            "Tanya": 0.24194145329642797,
+            "Vika": 0.7800937245779638
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.4342423704769629,
+            "Tanya": 0.18141777758075087,
+            "Vika": 0.7375107431863028
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5670583225018333,
+            "Tanya": 0.149099097615779,
+            "Vika": 0.6820681647764635
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5596166680563132,
+            "Tanya": 0.24842897843219003,
+            "Vika": 0.7391708485253682
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6442370443234189,
+            "Tanya": 0.311262216810668,
+            "Vika": 0.803444415029914
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5306998192930972,
+            "Tanya": 0.2024225538105273,
+            "Vika": 0.7555506085538455
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.43378003482997396,
+            "Tanya": 0.14810086628948982,
+            "Vika": 0.7118746855503213
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.48547587025503114,
+            "Tanya": 0.17619192340203566,
+            "Vika": 0.7381547675054363
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5553366001681928,
+            "Tanya": 0.21566253381739497,
+            "Vika": 0.7070335325171286
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5380305379387995,
+            "Tanya": 0.24289000367212737,
+            "Vika": 0.7170185442870389
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5674992962670152,
+            "Tanya": 0.26027601314562954,
+            "Vika": 0.7399193751582089
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5795440510553004,
+            "Tanya": 0.2438791195878593,
+            "Vika": 0.7924347387503763
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5002612323920618,
+            "Tanya": 0.23817199536810052,
+            "Vika": 0.7870711923666946
+          },
+          "predicted": "Vika"
+        }
+      ]
+    },
+    {
+      "chunk_seconds": 5,
+      "recordings": {
+        "Mike-01-natural.mp3": {
+          "label": "Mike",
+          "seconds": 101.544,
+          "voiced_seconds": 95.218,
+          "chunks": 19,
+          "sha256": "1b88b55aafc56d8170a7fe7c3b5313c915fab28748e5ccb460432ce98c6b580e"
+        },
+        "Mike-02-natural.mp3": {
+          "label": "Mike",
+          "seconds": 99.96,
+          "voiced_seconds": 86.388,
+          "chunks": 17,
+          "sha256": "ac379c544d8c0f300d5aad4a55874e13424ab7c944f1bdb2a02adfc717c6a84b"
+        },
+        "Tanya-01-natural.mp3.mp3": {
+          "label": "Tanya",
+          "seconds": 81.624,
+          "voiced_seconds": 71.942,
+          "chunks": 14,
+          "sha256": "89bdcdaa392a69276d779a194e9840c3c23d71c22dd7401eb61c7a67d4aeff72"
+        },
+        "Vika-01-natural.mp3.mp3": {
+          "label": "Vika",
+          "seconds": 85.008,
+          "voiced_seconds": 63.728,
+          "chunks": 12,
+          "sha256": "4314196e9203173145f0337a246be7471a54fdcda7d5648e66eb103c84ee5f02"
+        },
+        "Vika-02-natural.mp3.mp3": {
+          "label": "Vika",
+          "seconds": 73.344,
+          "voiced_seconds": 61.044,
+          "chunks": 12,
+          "sha256": "5de711da13149b10bba8cf4e9b8bc53a492d2f193bbbc6282b425a95f3987a94"
+        }
+      },
+      "calibration": {
+        "genuine": {
+          "n": 22,
+          "min": 0.7139936624647494,
+          "mean": 0.8082744531050546,
+          "max": 0.8856179226566804,
+          "p05": 0.7208128054582958,
+          "p95": 0.8669986104125642
+        },
+        "impostor": {
+          "n": 44,
+          "min": 0.06568844765279169,
+          "mean": 0.286743025875657,
+          "max": 0.5988479277353302,
+          "p05": 0.10607672586947176,
+          "p95": 0.5246009890901843
+        },
+        "exploratory_threshold": 0.6564207951000398
+      },
+      "heldout_all": {
+        "genuine": {
+          "n": 52,
+          "min": 0.6848914077716961,
+          "mean": 0.7915973169663595,
+          "max": 0.8898786593297867,
+          "p05": 0.7198085922258065,
+          "p95": 0.858609344891756
+        },
+        "impostor": {
+          "n": 104,
+          "min": 0.05957184547292114,
+          "mean": 0.3230827087483473,
+          "max": 0.6091665194003619,
+          "p05": 0.1294407398876311,
+          "p95": 0.567822507163653
+        },
+        "correct_top1": 52,
+        "queries": 52,
+        "false_accepts": 0,
+        "false_rejects": 0
+      },
+      "heldout_independent_takes": {
+        "genuine": {
+          "n": 29,
+          "min": 0.6848914077716961,
+          "mean": 0.7774718498449207,
+          "max": 0.8898786593297867,
+          "p05": 0.7137902675120501,
+          "p95": 0.8467082217083417
+        },
+        "impostor": {
+          "n": 58,
+          "min": 0.10584963644122967,
+          "mean": 0.33354283152616626,
+          "max": 0.6091665194003619,
+          "p05": 0.13598017024084733,
+          "p95": 0.5639761536583208
+        },
+        "correct_top1": 29,
+        "queries": 29,
+        "false_accepts": 0,
+        "false_rejects": 0
+      },
+      "pairwise_chunks": {
+        "Mike-01-natural.mp3": {
+          "Mike-01-natural.mp3": {
+            "n": 171,
+            "min": 0.5083619036822388,
+            "mean": 0.6657138785576262,
+            "max": 0.8010414279655108,
+            "p05": 0.5684009969522041,
+            "p95": 0.7408377369794079
+          },
+          "Mike-02-natural.mp3": {
+            "n": 323,
+            "min": 0.38895489394160804,
+            "mean": 0.6217427007902488,
+            "max": 0.778636712485834,
+            "p05": 0.5159257896398676,
+            "p95": 0.7271039867272875
+          },
+          "Tanya-01-natural.mp3.mp3": {
+            "n": 266,
+            "min": -0.040948169405412294,
+            "mean": 0.15509785523986827,
+            "max": 0.31499213293664197,
+            "p05": 0.0522697449900112,
+            "p95": 0.26099796280143717
+          },
+          "Vika-01-natural.mp3.mp3": {
+            "n": 228,
+            "min": 0.29375264811516305,
+            "mean": 0.44949378787556565,
+            "max": 0.6098399174835416,
+            "p05": 0.3591176961599617,
+            "p95": 0.5567676961132647
+          },
+          "Vika-02-natural.mp3.mp3": {
+            "n": 228,
+            "min": 0.2967931380630958,
+            "mean": 0.4502972833040288,
+            "max": 0.6070702498723743,
+            "p05": 0.33895920711038086,
+            "p95": 0.5544783882944727
+          }
+        },
+        "Mike-02-natural.mp3": {
+          "Mike-01-natural.mp3": {
+            "n": 323,
+            "min": 0.38895489394160804,
+            "mean": 0.6217427007902488,
+            "max": 0.778636712485834,
+            "p05": 0.5159257896398676,
+            "p95": 0.7271039867272875
+          },
+          "Mike-02-natural.mp3": {
+            "n": 136,
+            "min": 0.5513616349780965,
+            "mean": 0.7093858569147699,
+            "max": 0.8221930532004345,
+            "p05": 0.6170693956402468,
+            "p95": 0.8028682899273047
+          },
+          "Tanya-01-natural.mp3.mp3": {
+            "n": 238,
+            "min": 0.016143178275209474,
+            "mean": 0.15260905133637837,
+            "max": 0.26343273414453905,
+            "p05": 0.07841608876981121,
+            "p95": 0.22197524306490088
+          },
+          "Vika-01-natural.mp3.mp3": {
+            "n": 204,
+            "min": 0.24614945350855646,
+            "mean": 0.3932262001569869,
+            "max": 0.5477798749445661,
+            "p05": 0.2874569700348683,
+            "p95": 0.48889948770043123
+          },
+          "Vika-02-natural.mp3.mp3": {
+            "n": 204,
+            "min": 0.2050465027794467,
+            "mean": 0.41214368493562825,
+            "max": 0.5970042285087086,
+            "p05": 0.30128350287065864,
+            "p95": 0.5280748937573118
+          }
+        },
+        "Tanya-01-natural.mp3.mp3": {
+          "Mike-01-natural.mp3": {
+            "n": 266,
+            "min": -0.040948169405412294,
+            "mean": 0.15509785523986827,
+            "max": 0.31499213293664197,
+            "p05": 0.0522697449900112,
+            "p95": 0.26099796280143717
+          },
+          "Mike-02-natural.mp3": {
+            "n": 238,
+            "min": 0.016143178275209474,
+            "mean": 0.1526090513363784,
+            "max": 0.26343273414453905,
+            "p05": 0.07841608876981121,
+            "p95": 0.22197524306490088
+          },
+          "Tanya-01-natural.mp3.mp3": {
+            "n": 91,
+            "min": 0.4807461131930482,
+            "mean": 0.7205942675641498,
+            "max": 0.8231964707273038,
+            "p05": 0.6178023815451721,
+            "p95": 0.8048339644618916
+          },
+          "Vika-01-natural.mp3.mp3": {
+            "n": 168,
+            "min": 0.005115005840982598,
+            "mean": 0.19599573101062878,
+            "max": 0.35682118274378094,
+            "p05": 0.09586206879180273,
+            "p95": 0.30134336913520526
+          },
+          "Vika-02-natural.mp3.mp3": {
+            "n": 168,
+            "min": 0.058251114180630975,
+            "mean": 0.21734040055349949,
+            "max": 0.40110126431950105,
+            "p05": 0.10665715137949856,
+            "p95": 0.33712541649537414
+          }
+        },
+        "Vika-01-natural.mp3.mp3": {
+          "Mike-01-natural.mp3": {
+            "n": 228,
+            "min": 0.29375264811516305,
+            "mean": 0.4494937878755656,
+            "max": 0.6098399174835416,
+            "p05": 0.3591176961599617,
+            "p95": 0.5567676961132647
+          },
+          "Mike-02-natural.mp3": {
+            "n": 204,
+            "min": 0.24614945350855646,
+            "mean": 0.393226200156987,
+            "max": 0.5477798749445661,
+            "p05": 0.2874569700348683,
+            "p95": 0.48889948770043123
+          },
+          "Tanya-01-natural.mp3.mp3": {
+            "n": 168,
+            "min": 0.005115005840982598,
+            "mean": 0.19599573101062875,
+            "max": 0.35682118274378094,
+            "p05": 0.09586206879180273,
+            "p95": 0.30134336913520526
+          },
+          "Vika-01-natural.mp3.mp3": {
+            "n": 66,
+            "min": 0.6239997993907032,
+            "mean": 0.7370525152103283,
+            "max": 0.8690359447459167,
+            "p05": 0.645288113812041,
+            "p95": 0.8267947490629122
+          },
+          "Vika-02-natural.mp3.mp3": {
+            "n": 144,
+            "min": 0.5378489598572711,
+            "mean": 0.7332580370531515,
+            "max": 0.8586281097725292,
+            "p05": 0.6262696049911591,
+            "p95": 0.830561699035339
+          }
+        },
+        "Vika-02-natural.mp3.mp3": {
+          "Mike-01-natural.mp3": {
+            "n": 228,
+            "min": 0.2967931380630958,
+            "mean": 0.4502972833040288,
+            "max": 0.6070702498723743,
+            "p05": 0.33895920711038086,
+            "p95": 0.5544783882944727
+          },
+          "Mike-02-natural.mp3": {
+            "n": 204,
+            "min": 0.2050465027794467,
+            "mean": 0.41214368493562814,
+            "max": 0.5970042285087086,
+            "p05": 0.30128350287065864,
+            "p95": 0.5280748937573118
+          },
+          "Tanya-01-natural.mp3.mp3": {
+            "n": 168,
+            "min": 0.058251114180630975,
+            "mean": 0.21734040055349949,
+            "max": 0.40110126431950105,
+            "p05": 0.10665715137949856,
+            "p95": 0.33712541649537414
+          },
+          "Vika-01-natural.mp3.mp3": {
+            "n": 144,
+            "min": 0.5378489598572711,
+            "mean": 0.7332580370531515,
+            "max": 0.8586281097725292,
+            "p05": 0.6262696049911591,
+            "p95": 0.830561699035339
+          },
+          "Vika-02-natural.mp3.mp3": {
+            "n": 66,
+            "min": 0.6218526827785449,
+            "mean": 0.7453930506958403,
+            "max": 0.8594730993199375,
+            "p05": 0.6469062627239051,
+            "p95": 0.823962411532492
+          }
+        }
+      },
+      "query_scores": [
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.8336233257629355,
+            "Tanya": 0.23656018528698666,
+            "Vika": 0.532107513387895
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.7998291879163412,
+            "Tanya": 0.21328065526564388,
+            "Vika": 0.46895656290859045
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.7410120195442247,
+            "Tanya": 0.1402691292830154,
+            "Vika": 0.48750416586431444
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.8102634873506156,
+            "Tanya": 0.05957184547292114,
+            "Vika": 0.447566623471925
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.7847334895976674,
+            "Tanya": 0.2686078607408168,
+            "Vika": 0.584193832203654
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.8292995483842109,
+            "Tanya": 0.263365173884918,
+            "Vika": 0.4874987454559737
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.7883580796301569,
+            "Tanya": 0.2642304219360863,
+            "Vika": 0.4879213790775784
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.7717672429752734,
+            "Tanya": 0.23434281704570437,
+            "Vika": 0.47166828495318347
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.8071957944051701,
+            "Tanya": 0.2420828468304554,
+            "Vika": 0.5615221329838342
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.7986419049167472,
+            "Tanya": 0.12851328396756653,
+            "Vika": 0.4220761339981776
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7673385854595767,
+            "Tanya": 0.1601267933328091,
+            "Vika": 0.500224493260179
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7469522306245606,
+            "Tanya": 0.1689524479985542,
+            "Vika": 0.36664463074439235
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7623343615663118,
+            "Tanya": 0.13723352644314502,
+            "Vika": 0.4864483469338783
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7799977390850209,
+            "Tanya": 0.10584963644122967,
+            "Vika": 0.45413468842707305
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7764673624799308,
+            "Tanya": 0.16322029930525148,
+            "Vika": 0.4517964663089209
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7495679245836676,
+            "Tanya": 0.22819329140836456,
+            "Vika": 0.35567764095700005
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.8098329387590362,
+            "Tanya": 0.17278512986631442,
+            "Vika": 0.42653461255919844
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7422462830097571,
+            "Tanya": 0.17120864779573788,
+            "Vika": 0.44598849806696844
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7307180559916231,
+            "Tanya": 0.21317781268279734,
+            "Vika": 0.4668860722061389
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7103539965077327,
+            "Tanya": 0.13620673144193857,
+            "Vika": 0.39336677159941136
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7907631367396979,
+            "Tanya": 0.15525271270895602,
+            "Vika": 0.45973294539173143
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.722770271845357,
+            "Tanya": 0.17902081673558998,
+            "Vika": 0.4191063830353592
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7189446740185262,
+            "Tanya": 0.12230297355686244,
+            "Vika": 0.4569929225718339
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7205154343953994,
+            "Tanya": 0.21771828712838612,
+            "Vika": 0.3515966506213565
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7697463927134316,
+            "Tanya": 0.15817440374548078,
+            "Vika": 0.4175359108371939
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7735655545042223,
+            "Tanya": 0.19898928242520003,
+            "Vika": 0.5055090748992261
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6848914077716961,
+            "Tanya": 0.20990924171486575,
+            "Vika": 0.35602178168089593
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.14385848144646934,
+            "Tanya": 0.8774741673399716,
+            "Vika": 0.22187242819519085
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.12416007916892643,
+            "Tanya": 0.8277600329594323,
+            "Vika": 0.18056671292434695
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.15906568953278977,
+            "Tanya": 0.7431224982900259,
+            "Vika": 0.2872081943479839
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.16885146737720025,
+            "Tanya": 0.8068510269003196,
+            "Vika": 0.2277338887393285
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.14765642365491644,
+            "Tanya": 0.8474356618712191,
+            "Vika": 0.22625386183041188
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.1887579352821872,
+            "Tanya": 0.8221539926361066,
+            "Vika": 0.2522220795010631
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.17016237906264745,
+            "Tanya": 0.7993282915513993,
+            "Vika": 0.29796777345502845
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.5119420134817105,
+            "Tanya": 0.20361857749376933,
+            "Vika": 0.8109661415221909
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.5688674450065494,
+            "Tanya": 0.21202331327312196,
+            "Vika": 0.8711589258675756
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.5544987344614238,
+            "Tanya": 0.11780791627253079,
+            "Vika": 0.8188071901509918
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.5269898920268523,
+            "Tanya": 0.16783887420228802,
+            "Vika": 0.8077620752641317
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.588136216115861,
+            "Tanya": 0.2607359190635915,
+            "Vika": 0.8214046141065773
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.5236522747864127,
+            "Tanya": 0.22082931658863125,
+            "Vika": 0.7974281378047098
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5396888727482037,
+            "Tanya": 0.1852884275762544,
+            "Vika": 0.8898786593297867
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.541399356569599,
+            "Tanya": 0.18180243546398456,
+            "Vika": 0.8322230253501648
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5024223711892273,
+            "Tanya": 0.296105050353773,
+            "Vika": 0.8390477622059971
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5141966641887576,
+            "Tanya": 0.19144674473640125,
+            "Vika": 0.8483415059115402
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.44053908791883445,
+            "Tanya": 0.28553384537144794,
+            "Vika": 0.8011036712443276
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5619011927205737,
+            "Tanya": 0.13469632343466365,
+            "Vika": 0.7944624097866122
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6091665194003619,
+            "Tanya": 0.2765199980551344,
+            "Vika": 0.8237411387273729
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5833393274638858,
+            "Tanya": 0.20319750223924476,
+            "Vika": 0.8201602839819748
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.4970169228895822,
+            "Tanya": 0.19624116185380389,
+            "Vika": 0.7717443878177777
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5757342656388873,
+            "Tanya": 0.25117179467485173,
+            "Vika": 0.7617580282806757
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5472248268729546,
+            "Tanya": 0.2385109588671036,
+            "Vika": 0.7629581274073813
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5384412406487167,
+            "Tanya": 0.24137941280915773,
+            "Vika": 0.8442582954035438
+          },
+          "predicted": "Vika"
+        }
+      ]
+    },
+    {
+      "chunk_seconds": 8,
+      "recordings": {
+        "Mike-01-natural.mp3": {
+          "label": "Mike",
+          "seconds": 101.544,
+          "voiced_seconds": 95.218,
+          "chunks": 11,
+          "sha256": "1b88b55aafc56d8170a7fe7c3b5313c915fab28748e5ccb460432ce98c6b580e"
+        },
+        "Mike-02-natural.mp3": {
+          "label": "Mike",
+          "seconds": 99.96,
+          "voiced_seconds": 86.388,
+          "chunks": 10,
+          "sha256": "ac379c544d8c0f300d5aad4a55874e13424ab7c944f1bdb2a02adfc717c6a84b"
+        },
+        "Tanya-01-natural.mp3.mp3": {
+          "label": "Tanya",
+          "seconds": 81.624,
+          "voiced_seconds": 71.942,
+          "chunks": 8,
+          "sha256": "89bdcdaa392a69276d779a194e9840c3c23d71c22dd7401eb61c7a67d4aeff72"
+        },
+        "Vika-01-natural.mp3.mp3": {
+          "label": "Vika",
+          "seconds": 85.008,
+          "voiced_seconds": 63.728,
+          "chunks": 7,
+          "sha256": "4314196e9203173145f0337a246be7471a54fdcda7d5648e66eb103c84ee5f02"
+        },
+        "Vika-02-natural.mp3.mp3": {
+          "label": "Vika",
+          "seconds": 73.344,
+          "voiced_seconds": 61.044,
+          "chunks": 7,
+          "sha256": "5de711da13149b10bba8cf4e9b8bc53a492d2f193bbbc6282b425a95f3987a94"
+        }
+      },
+      "calibration": {
+        "genuine": {
+          "n": 12,
+          "min": 0.8170682749335185,
+          "mean": 0.8515063164707207,
+          "max": 0.8793595643235095,
+          "p05": 0.8207670731197622,
+          "p95": 0.8786536658041575
+        },
+        "impostor": {
+          "n": 24,
+          "min": 0.10214675644173289,
+          "mean": 0.3066779014963675,
+          "max": 0.6064501052437883,
+          "p05": 0.13055868410751445,
+          "p95": 0.5899603139629652
+        },
+        "exploratory_threshold": 0.7117591900886534
+      },
+      "heldout_all": {
+        "genuine": {
+          "n": 31,
+          "min": 0.728511312245186,
+          "mean": 0.8227769517444325,
+          "max": 0.9074254472530974,
+          "p05": 0.7542532893010849,
+          "p95": 0.8839961377972675
+        },
+        "impostor": {
+          "n": 62,
+          "min": 0.12122251475492107,
+          "mean": 0.34191418345010144,
+          "max": 0.6458789768343463,
+          "p05": 0.14202041622596817,
+          "p95": 0.582177672147
+        },
+        "correct_top1": 31,
+        "queries": 31,
+        "false_accepts": 0,
+        "false_rejects": 0
+      },
+      "heldout_independent_takes": {
+        "genuine": {
+          "n": 17,
+          "min": 0.728511312245186,
+          "mean": 0.8077593289526964,
+          "max": 0.9074254472530974,
+          "p05": 0.7323789337567841,
+          "p95": 0.8782743064121958
+        },
+        "impostor": {
+          "n": 34,
+          "min": 0.1287404931799382,
+          "mean": 0.35341859743576093,
+          "max": 0.6458789768343463,
+          "p05": 0.15295868524236098,
+          "p95": 0.5808348667864105
+        },
+        "correct_top1": 17,
+        "queries": 17,
+        "false_accepts": 0,
+        "false_rejects": 0
+      },
+      "pairwise_chunks": {
+        "Mike-01-natural.mp3": {
+          "Mike-01-natural.mp3": {
+            "n": 55,
+            "min": 0.6882547304839609,
+            "mean": 0.7399945784493692,
+            "max": 0.8293738137382196,
+            "p05": 0.6935812924291613,
+            "p95": 0.8056466996576664
+          },
+          "Mike-02-natural.mp3": {
+            "n": 110,
+            "min": 0.6100113943389784,
+            "mean": 0.6904983360213653,
+            "max": 0.8080207910279937,
+            "p05": 0.6234343252101421,
+            "p95": 0.7589863521918216
+          },
+          "Tanya-01-natural.mp3.mp3": {
+            "n": 88,
+            "min": 0.05619767800623768,
+            "mean": 0.17977715133417674,
+            "max": 0.333648053188458,
+            "p05": 0.08887517380986394,
+            "p95": 0.27495787895631596
+          },
+          "Vika-01-natural.mp3.mp3": {
+            "n": 77,
+            "min": 0.39701658233856996,
+            "mean": 0.5105057105106625,
+            "max": 0.6319954235453115,
+            "p05": 0.41974422202172557,
+            "p95": 0.589486556752165
+          },
+          "Vika-02-natural.mp3.mp3": {
+            "n": 77,
+            "min": 0.36187754613630496,
+            "mean": 0.5097156436092418,
+            "max": 0.6505142514936897,
+            "p05": 0.4106177720462595,
+            "p95": 0.6181006965943949
+          }
+        },
+        "Mike-02-natural.mp3": {
+          "Mike-01-natural.mp3": {
+            "n": 110,
+            "min": 0.6100113943389784,
+            "mean": 0.6904983360213653,
+            "max": 0.8080207910279937,
+            "p05": 0.6234343252101421,
+            "p95": 0.7589863521918216
+          },
+          "Mike-02-natural.mp3": {
+            "n": 45,
+            "min": 0.6735334067682729,
+            "mean": 0.7751876105167218,
+            "max": 0.841322813463577,
+            "p05": 0.7262764190928362,
+            "p95": 0.815394033821935
+          },
+          "Tanya-01-natural.mp3.mp3": {
+            "n": 80,
+            "min": 0.06417469551049335,
+            "mean": 0.1718967511450175,
+            "max": 0.27342746133258194,
+            "p05": 0.10485788065960597,
+            "p95": 0.23476220427228237
+          },
+          "Vika-01-natural.mp3.mp3": {
+            "n": 70,
+            "min": 0.29497595608481225,
+            "mean": 0.44528855342129786,
+            "max": 0.5821525563691266,
+            "p05": 0.3600416252225848,
+            "p95": 0.5357866931696317
+          },
+          "Vika-02-natural.mp3.mp3": {
+            "n": 70,
+            "min": 0.307393702106605,
+            "mean": 0.4602895561387889,
+            "max": 0.6390716826189008,
+            "p05": 0.3498811181287266,
+            "p95": 0.5883556208751869
+          }
+        },
+        "Tanya-01-natural.mp3.mp3": {
+          "Mike-01-natural.mp3": {
+            "n": 88,
+            "min": 0.05619767800623768,
+            "mean": 0.1797771513341767,
+            "max": 0.333648053188458,
+            "p05": 0.08887517380986394,
+            "p95": 0.27495787895631596
+          },
+          "Mike-02-natural.mp3": {
+            "n": 80,
+            "min": 0.06417469551049335,
+            "mean": 0.1718967511450175,
+            "max": 0.27342746133258194,
+            "p05": 0.10485788065960597,
+            "p95": 0.23476220427228237
+          },
+          "Tanya-01-natural.mp3.mp3": {
+            "n": 28,
+            "min": 0.7614734068424007,
+            "mean": 0.8068570177475838,
+            "max": 0.8564290156569522,
+            "p05": 0.7720359677679517,
+            "p95": 0.8498316604709184
+          },
+          "Vika-01-natural.mp3.mp3": {
+            "n": 56,
+            "min": 0.0773657040089184,
+            "mean": 0.2083319813484474,
+            "max": 0.320298054843666,
+            "p05": 0.11636244931569883,
+            "p95": 0.29450566878510454
+          },
+          "Vika-02-natural.mp3.mp3": {
+            "n": 56,
+            "min": 0.1223241114377743,
+            "mean": 0.23868311873074255,
+            "max": 0.34745141879186126,
+            "p05": 0.13875189414511094,
+            "p95": 0.3301365767541073
+          }
+        },
+        "Vika-01-natural.mp3.mp3": {
+          "Mike-01-natural.mp3": {
+            "n": 77,
+            "min": 0.39701658233856996,
+            "mean": 0.5105057105106625,
+            "max": 0.6319954235453115,
+            "p05": 0.41974422202172557,
+            "p95": 0.589486556752165
+          },
+          "Mike-02-natural.mp3": {
+            "n": 70,
+            "min": 0.29497595608481225,
+            "mean": 0.44528855342129786,
+            "max": 0.5821525563691266,
+            "p05": 0.3600416252225848,
+            "p95": 0.5357866931696317
+          },
+          "Tanya-01-natural.mp3.mp3": {
+            "n": 56,
+            "min": 0.0773657040089184,
+            "mean": 0.20833198134844735,
+            "max": 0.320298054843666,
+            "p05": 0.11636244931569883,
+            "p95": 0.29450566878510454
+          },
+          "Vika-01-natural.mp3.mp3": {
+            "n": 21,
+            "min": 0.7066213168686024,
+            "mean": 0.7951773337823328,
+            "max": 0.8610011908506356,
+            "p05": 0.7274914326393647,
+            "p95": 0.8589311295725823
+          },
+          "Vika-02-natural.mp3.mp3": {
+            "n": 49,
+            "min": 0.6776162200935409,
+            "mean": 0.7930286727169791,
+            "max": 0.8878638505903271,
+            "p05": 0.7217678960630315,
+            "p95": 0.8636635692558066
+          }
+        },
+        "Vika-02-natural.mp3.mp3": {
+          "Mike-01-natural.mp3": {
+            "n": 77,
+            "min": 0.36187754613630496,
+            "mean": 0.5097156436092417,
+            "max": 0.6505142514936897,
+            "p05": 0.4106177720462595,
+            "p95": 0.6181006965943949
+          },
+          "Mike-02-natural.mp3": {
+            "n": 70,
+            "min": 0.307393702106605,
+            "mean": 0.460289556138789,
+            "max": 0.6390716826189008,
+            "p05": 0.3498811181287266,
+            "p95": 0.5883556208751869
+          },
+          "Tanya-01-natural.mp3.mp3": {
+            "n": 56,
+            "min": 0.1223241114377743,
+            "mean": 0.23868311873074255,
+            "max": 0.34745141879186126,
+            "p05": 0.13875189414511094,
+            "p95": 0.3301365767541073
+          },
+          "Vika-01-natural.mp3.mp3": {
+            "n": 49,
+            "min": 0.6776162200935409,
+            "mean": 0.7930286727169791,
+            "max": 0.8878638505903271,
+            "p05": 0.7217678960630315,
+            "p95": 0.8636635692558066
+          },
+          "Vika-02-natural.mp3.mp3": {
+            "n": 21,
+            "min": 0.7362764291338373,
+            "mean": 0.8111722756082076,
+            "max": 0.8838671173502324,
+            "p05": 0.7499297567833978,
+            "p95": 0.8736003337294526
+          }
+        }
+      },
+      "query_scores": [
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.8253753386797338,
+            "Tanya": 0.1470599299598434,
+            "Vika": 0.5163598890503338
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.8300715730852073,
+            "Tanya": 0.2302012388214021,
+            "Vika": 0.4912649624028303
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.8102830643354906,
+            "Tanya": 0.12122251475492107,
+            "Vika": 0.5090894685978414
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.8323454209259369,
+            "Tanya": 0.2562465564463047,
+            "Vika": 0.5597758197288288
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.8145085513478364,
+            "Tanya": 0.26490026770609476,
+            "Vika": 0.5216201110050362
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-01-natural.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.8059602007309232,
+            "Tanya": 0.2545917657139322,
+            "Vika": 0.5548335513542911
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.8052167067717486,
+            "Tanya": 0.18345326440170062,
+            "Vika": 0.4817584691352271
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7891131058031073,
+            "Tanya": 0.1287404931799382,
+            "Vika": 0.5152853424053416
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.8267833908452958,
+            "Tanya": 0.1736645487916596,
+            "Vika": 0.5150388289851997
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7751607394674863,
+            "Tanya": 0.21562691150733038,
+            "Vika": 0.42868274595289196
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7878855913954521,
+            "Tanya": 0.17852714714146845,
+            "Vika": 0.42484153704550437
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7769867310316785,
+            "Tanya": 0.18372166306603288,
+            "Vika": 0.5282935463331121
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.8094017934620295,
+            "Tanya": 0.15899134263230982,
+            "Vika": 0.47080401064283883
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.7333458391346837,
+            "Tanya": 0.14175517866102738,
+            "Vika": 0.45635993781703293
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.728511312245186,
+            "Tanya": 0.20539369080121844,
+            "Vika": 0.38813299816526137
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Mike",
+          "file": "Mike-02-natural.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.778204376589275,
+            "Tanya": 0.1997211622539656,
+            "Vika": 0.5212247497822897
+          },
+          "predicted": "Mike"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.19467413050944113,
+            "Tanya": 0.8970057543925645,
+            "Vika": 0.24829257247330458
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.16248358783244843,
+            "Tanya": 0.8602061544448064,
+            "Vika": 0.2534907675349032
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.15936563924172542,
+            "Tanya": 0.8533762684838435,
+            "Vika": 0.24079169320518717
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Tanya",
+          "file": "Tanya-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.19325730178298647,
+            "Tanya": 0.8702695885011541,
+            "Vika": 0.2539008722893101
+          },
+          "predicted": "Tanya"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.5264004047053252,
+            "Tanya": 0.20446758539896798,
+            "Vika": 0.8551916985873462
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.5481316651235157,
+            "Tanya": 0.20719770778964003,
+            "Vika": 0.8487964023315283
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.5961074449863801,
+            "Tanya": 0.1399578781904086,
+            "Vika": 0.854114446683573
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-01-natural.mp3.mp3",
+          "split": "held-out same take",
+          "scores": {
+            "Mike": 0.5824388812815267,
+            "Tanya": 0.2443228532036814,
+            "Vika": 0.81667244935163
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5772146985909931,
+            "Tanya": 0.19631961397593092,
+            "Vika": 0.9074254472530974
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5311930508493363,
+            "Tanya": 0.2785803123405415,
+            "Vika": 0.8709865212019705
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5021515602145408,
+            "Tanya": 0.22619189821131425,
+            "Vika": 0.8604130182164682
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.587558036292186,
+            "Tanya": 0.18593962732138145,
+            "Vika": 0.8433625986949749
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.6458789768343463,
+            "Tanya": 0.27268206234612974,
+            "Vika": 0.8484068511641296
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5183341940146137,
+            "Tanya": 0.1961824222126438,
+            "Vika": 0.7966665979982762
+          },
+          "predicted": "Vika"
+        },
+        {
+          "label": "Vika",
+          "file": "Vika-02-natural.mp3.mp3",
+          "split": "independent take",
+          "scores": {
+            "Mike": 0.5484210329919116,
+            "Tanya": 0.24956725791865075,
+            "Vika": 0.7940379709209797
+          },
+          "predicted": "Vika"
+        }
+      ]
+    }
+  ]
+}
