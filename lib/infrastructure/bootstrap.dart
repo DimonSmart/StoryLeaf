@@ -37,9 +37,7 @@ Future<void> bootstrap({
       /* documented manual check */
     }
   }
-  final factory = Platform.isLinux || Platform.isWindows
-      ? sqfliteFfi()
-      : sqflite.databaseFactory;
+  final factory = platformDatabaseFactory();
   final store = await ReadingStore.open(
     factory,
     path.join(dir.path, 'reading.sqlite'),
@@ -58,6 +56,11 @@ Future<void> bootstrap({
   await model.initialize();
   runApp(StoryApp(model));
 }
+
+DatabaseFactory platformDatabaseFactory() =>
+    Platform.isLinux || Platform.isWindows
+    ? sqfliteFfi()
+    : sqflite.databaseFactory;
 
 DatabaseFactory sqfliteFfi() {
   sqfliteFfiInit();

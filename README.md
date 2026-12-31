@@ -2,7 +2,7 @@
 
 A little room for big stories.
 
-StoryLeaf is an offline, tablet-first illustrated reading companion, with a quiet paper reader, a curated local library, optional daily goals, and private parent reports. The app is designed for iPad, Android tablets, iPhone and Android phones, landscape and portrait.
+StoryLeaf is an offline, tablet-first illustrated reading companion, with a quiet paper reader, a curated local library, optional daily goals, and private parent reports. The app is designed for iPad, Android tablets, iPhone and Android phones, landscape and portrait. Native Windows x64 builds also support desktop reading, development and testing.
 
 ![Library](test/goldens/library-tablet.png)
 
@@ -48,6 +48,18 @@ On macOS:
 flutter build ios --simulator --debug -t lib/main.dart
 flutter build ios --simulator --debug -t lib/main_demo.dart
 ```
+
+On Windows 10/11 x64 install Flutter's [Windows development prerequisites](https://docs.flutter.dev/platform-integration/windows/setup) (Visual Studio with Desktop development with C++). Run from the repository root in PowerShell:
+
+```powershell
+flutter pub get
+flutter run -d windows -t lib/main.dart
+flutter run -d windows -t lib/main_demo.dart
+flutter test integration_test -d windows
+flutter build windows --release -t lib/main.dart
+```
+
+The Release executable is `build/windows/x64/runner/Release/storyleaf.exe`. Keep the executable, DLLs and `data/` folder together. Windows CI provides separate `storyleaf-windows-normal-x64.zip` and `storyleaf-windows-demo-x64.zip` archives; extract either into its own folder before launching. The normal and demo builds use independent local databases and secure-store namespaces. The [Microsoft Visual C++ x64 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) may be required on a clean Windows installation. Real microphone hardware and ASR are not validated by these desktop builds; Windows microphone access for desktop apps must be enabled to use the developer-only input test.
 
 The developer-only microphone level screen can be enabled in the ordinary build with `--dart-define=STORYLEAF_MIC_TEST=true`; it does not calculate progress or save audio.
 
