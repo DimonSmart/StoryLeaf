@@ -356,6 +356,11 @@ class StoryModel extends ChangeNotifier {
     }
   }
 
+  Future<EngineAvailability> readingAvailability(BookEdition b) async {
+    final speech = await recognizer.checkAvailability(b.language);
+    return speech.ready ? aligner.checkAvailability(b.language) : speech;
+  }
+
   Future<void> startReading(BookEdition b, WordRange visible) {
     if (profile == null || readingBusy || session?.active == true)
       return Future.value();
@@ -372,9 +377,7 @@ class StoryModel extends ChangeNotifier {
     int request,
   ) async {
     try {
-      if (!(await recognizer.checkAvailability(b.language)).ready ||
-          !(await aligner.checkAvailability(b.language)).ready ||
-          request != _readingRequest)
+      if (!(await readingAvailability(b)).ready || request != _readingRequest)
         return;
       await session?.cancel();
       await _disposeAudio();
@@ -393,6 +396,7 @@ class StoryModel extends ChangeNotifier {
             ? null
             : await templates.load(profile!.id),
         onChanged: unawaitedRefresh,
+        onReadingPositionChanged: demo ? null : (word) => bookmark(b, word),
       );
       if (request != _readingRequest) return;
       session = controller;

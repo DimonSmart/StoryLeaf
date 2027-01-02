@@ -19,6 +19,7 @@ class ReadingSessionController {
   final BookEdition book;
   final Profile profile;
   final void Function() onChanged;
+  final Future<void> Function(int)? onReadingPositionChanged;
   ReadingSessionController({
     required this.store,
     required this.recognizer,
@@ -27,6 +28,7 @@ class ReadingSessionController {
     required this.profile,
     required this.clock,
     required this.onChanged,
+    this.onReadingPositionChanged,
     this.policy,
     this.verifier,
     this.voiceTemplate,
@@ -78,6 +80,8 @@ class ReadingSessionController {
 
   Set<int> provisional = {};
   int? position;
+  late WordRange _visible;
+  late int _nextWord;
   String? error;
   final _revisions = <String, int>{};
   final _finalized = <String>{};
@@ -98,6 +102,8 @@ class ReadingSessionController {
       throw StateError('Recognition unavailable');
     }
     _generation++;
+    _visible = visible;
+    _nextWord = visible.start;
     _finishing = false;
     _audioQueued = 0;
     _pcmLevel = 0;
@@ -242,7 +248,7 @@ class ReadingSessionController {
     if (u.isFinal) _finalized.add(u.utterance);
     position = update.position;
     provisional = update.provisional;
-    if (u.isFinal) await _persist(update.facts);
+    if (u.isFinal) await _persistReading(update.facts);
     onChanged();
   }
 
@@ -277,7 +283,25 @@ class ReadingSessionController {
     return VoiceStatus.pending;
   }
 
-  Future<void> _persist(Iterable<AlignmentFact> facts) async {
+  /// Only durable accepted recognition advances the continuation bookmark.
+  /// A delayed final from an earlier page must not undo manual navigation.
+  Future<void> _persistReading(Iterable<AlignmentFact> facts) async {
+    final evidence = await _persist(facts);
+    if (!_active) return;
+    var next = _nextWord;
+    for (final fact in evidence) {
+      if (fact.accepted && _visible.contains(fact.word)) {
+        next = max(next, fact.word + 1);
+      }
+    }
+    next = min(next, book.words.length - 1);
+    if (next != _nextWord) {
+      _nextWord = next;
+      await onReadingPositionChanged?.call(next);
+    }
+  }
+
+  Future<List<WordEvidence>> _persist(Iterable<AlignmentFact> facts) async {
     final copied = facts.toList();
     final converted = <WordEvidence>[];
     final days = <String>{};
@@ -313,6 +337,7 @@ class ReadingSessionController {
     for (final day in days) {
       await evaluatePlan(day);
     }
+    return converted;
   }
 
   Future<void> evaluatePlan(String day) async {
@@ -347,6 +372,8 @@ class ReadingSessionController {
   }
 
   void setVisibleRange(WordRange range) {
+    _visible = range;
+    _nextWord = range.start;
     if (!_finishing) _alignment?.setVisibleRange(range);
   }
 
@@ -364,7 +391,7 @@ class ReadingSessionController {
     await _queue;
     if (!_active) return;
     final finalUpdate = await _alignment!.finish();
-    await _persist(finalUpdate.facts);
+    await _persistReading(finalUpdate.facts);
     await _recognition?.cancel();
     await _speakerUpdates?.cancel();
     if (_gaps.isNotEmpty)

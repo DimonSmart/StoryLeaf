@@ -15,7 +15,14 @@ class ReaderScreen extends StatefulWidget {
   final StoryModel model;
   final BookEdition book;
   final int? startWord;
-  const ReaderScreen(this.model, this.book, {super.key, this.startWord});
+  final bool readAloud;
+  const ReaderScreen(
+    this.model,
+    this.book, {
+    super.key,
+    this.startWord,
+    this.readAloud = false,
+  });
   @override
   State<ReaderScreen> createState() => _ReaderScreenState();
 }
@@ -25,14 +32,35 @@ class _ReaderScreenState extends State<ReaderScreen>
   late int anchor =
       widget.startWord ?? widget.model.bookmarks[widget.book.id] ?? 0;
   bool controls = false, notifying = false;
+  late bool _autoStartPending = widget.readAloud;
   String? layoutKey;
   Future<PageLayout>? pendingLayout;
   late StoryModel m = widget.model;
   BookEdition get b => widget.book;
-  late final Future<EngineAvailability> engineAvailability = _availability();
-  Future<EngineAvailability> _availability() async {
-    final speech = await m.recognizer.checkAvailability(b.language);
-    return speech.ready ? m.aligner.checkAvailability(b.language) : speech;
+  late final Future<EngineAvailability> engineAvailability = m
+      .readingAvailability(b);
+
+  WordRange _readingRange(WordRange visible) {
+    final saved = m.bookmarks[b.id] ?? anchor;
+    return WordRange(
+      visible.contains(saved) ? saved : visible.start,
+      visible.end,
+    );
+  }
+
+  void _startRequestedReading(WordRange visible) {
+    if (!_autoStartPending) return;
+    _autoStartPending = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      final lifecycle = WidgetsBinding.instance.lifecycleState;
+      if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
+      setState(() => controls = true);
+      await m.startReading(b, WordRange(anchor, visible.end));
+      if (mounted && m.session?.active == true) {
+        setState(() => controls = false);
+      }
+    });
   }
 
   @override
@@ -52,6 +80,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) {
+      _autoStartPending = false;
       m.stopReading();
     }
   }
@@ -88,9 +117,10 @@ class _ReaderScreenState extends State<ReaderScreen>
     }
   }
 
-  Future<void> go(PageLayout layout, int page, bool spread) async {
-    final index = page.clamp(0, layout.pages.length - 1);
-    setState(() => anchor = layout.pages[index].start);
+  Future<void> go(PageLayout layout, int page, bool spread, {int? word}) async {
+    var index = page.clamp(0, layout.pages.length - 1);
+    if (spread) index = (index ~/ 2) * 2;
+    setState(() => anchor = word ?? layout.pages[index].start);
     final stop = spread && index + 1 < layout.pages.length
         ? layout.pages[index + 1].end
         : layout.pages[index].end;
@@ -109,8 +139,8 @@ class _ReaderScreenState extends State<ReaderScreen>
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) {
+          _autoStartPending = false;
           m.stopReading();
-          m.bookmark(b, anchor);
         }
       },
       child: Scaffold(
@@ -164,6 +194,7 @@ class _ReaderScreenState extends State<ReaderScreen>
                           )]
                           .end,
                     );
+                    _startRequestedReading(visible);
                     void turn(int delta) {
                       if ((delta < 0 && previous) || (delta > 0 && next)) {
                         go(layout, page + delta * step, spread);
@@ -367,11 +398,14 @@ class _ReaderScreenState extends State<ReaderScreen>
                                                 ListTile(
                                                   title: Text(c.title),
                                                   onTap: () {
-                                                    setState(
-                                                      () => anchor =
-                                                          c.range.start,
+                                                    go(
+                                                      layout,
+                                                      layout.pageFor(
+                                                        c.range.start,
+                                                      ),
+                                                      spread,
+                                                      word: c.range.start,
                                                     );
-                                                    m.bookmark(b, anchor);
                                                     Navigator.pop(ctx);
                                                   },
                                                 ),
@@ -478,7 +512,7 @@ class _ReaderScreenState extends State<ReaderScreen>
                   TextButton.icon(
                     onPressed: m.session?.active == true
                         ? m.stopReading
-                        : () => m.startReading(b, visible),
+                        : () => m.startReading(b, _readingRange(visible)),
                     icon: Icon(
                       m.session?.active == true
                           ? Icons.pause_circle_outline
@@ -536,7 +570,7 @@ class _ReaderScreenState extends State<ReaderScreen>
                     return TextButton.icon(
                       onPressed: m.session?.active == true
                           ? m.stopReading
-                          : () => m.startReading(b, visible),
+                          : () => m.startReading(b, _readingRange(visible)),
                       icon: Icon(
                         m.session?.active == true
                             ? Icons.pause_circle_outline

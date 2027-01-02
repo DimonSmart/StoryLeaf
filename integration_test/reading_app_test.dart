@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show PointerDeviceKind;
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:storyleaf/infrastructure/bootstrap.dart';
@@ -50,6 +50,9 @@ void main() {
     expect(find.text('Your bookshelf'), findsOneWidget);
     await tester.tap(find.text('Филипок').last);
     await tester.pumpAndSettle();
+    final readAloud = find.widgetWithText(OutlinedButton, 'Read aloud');
+    expect(readAloud, findsOneWidget);
+    expect(tester.widget<OutlinedButton>(readAloud).onPressed, isNull);
     await tester.tap(find.text('Read'));
     await tester.pumpAndSettle();
     if (Platform.isWindows) {
