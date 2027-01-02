@@ -235,13 +235,23 @@ class _WelcomeState extends State<Welcome> {
 class LibraryScreen extends StatelessWidget {
   final StoryModel m;
   const LibraryScreen(this.m, {super.key});
-  Future<void> read(BuildContext c, BookEdition book, {int? word}) async {
-    await m.bookmark(book, word ?? m.bookmarks[book.id] ?? 0);
+  Future<void> read(
+    BuildContext c,
+    BookEdition book, {
+    int? word,
+    bool readAloud = false,
+  }) async {
+    final start = (word ?? m.bookmarks[book.id] ?? 0).clamp(
+      0,
+      book.words.length - 1,
+    );
+    await m.bookmark(book, start);
     if (c.mounted) {
       Navigator.push(
         c,
         MaterialPageRoute(
-          builder: (_) => ReaderScreen(m, book, startWord: word),
+          builder: (_) =>
+              ReaderScreen(m, book, startWord: start, readAloud: readAloud),
         ),
       );
     }
@@ -479,6 +489,8 @@ class LibraryScreen extends StatelessWidget {
                                 m,
                                 book,
                                 onRead: (c, w) => read(c, book, word: w),
+                                onReadAloud: (c) =>
+                                    read(c, book, readAloud: true),
                               ),
                             ),
                           ),
@@ -592,7 +604,14 @@ class BookDetails extends StatelessWidget {
   final StoryModel m;
   final BookEdition b;
   final Future<void> Function(BuildContext, int?) onRead;
-  const BookDetails(this.m, this.b, {super.key, required this.onRead});
+  final Future<void> Function(BuildContext) onReadAloud;
+  const BookDetails(
+    this.m,
+    this.b, {
+    super.key,
+    required this.onRead,
+    required this.onReadAloud,
+  });
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(b.title)),
@@ -604,30 +623,59 @@ class BookDetails extends StatelessWidget {
         const SizedBox(height: 14),
         Center(child: Text(b.author)),
         Center(child: Text('${b.words.length} ${m.t('words', 'слов')}')),
-        if (!m.demo)
-          FutureBuilder<EngineAvailability>(
-            future: m.recognizer.checkAvailability(b.language),
-            builder: (context, snapshot) => Center(
-              child: Text(
-                snapshot.data?.ready == true
-                    ? m.t(
-                        'Free reading or local read-aloud tracking',
-                        'Свободное чтение или локальное отслеживание вслух',
-                      )
-                    : m.t(
-                        'Free reading; automatic tracking unavailable',
-                        'Свободное чтение; автоматическое отслеживание недоступно',
-                      ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
         const SizedBox(height: 14),
-        FilledButton.icon(
-          onPressed: () => onRead(context, null),
-          icon: const Icon(Icons.menu_book),
-          label: Text(m.t('Read', 'Читать')),
-        ),
+        if (m.demo)
+          FilledButton.icon(
+            onPressed: () => onRead(context, null),
+            icon: const Icon(Icons.menu_book),
+            label: Text(m.t('Read', 'Читать')),
+          )
+        else
+          FutureBuilder<EngineAvailability>(
+            future: m.readingAvailability(b),
+            builder: (context, snapshot) {
+              final ready = snapshot.data?.ready == true;
+              return Column(
+                children: [
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 12,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: () => onRead(context, null),
+                        icon: const Icon(Icons.menu_book),
+                        label: Text(m.t('Read', 'Читать')),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: ready ? () => onReadAloud(context) : null,
+                        icon: const Icon(Icons.mic_none),
+                        label: Text(m.t('Read aloud', 'Читать вслух')),
+                      ),
+                    ],
+                  ),
+                  if (!ready &&
+                      snapshot.connectionState == ConnectionState.done)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        snapshot.data?.reason ==
+                                'Local Parakeet model not installed'
+                            ? m.t(
+                                'Install the local English speech model first',
+                                'Сначала установите локальную английскую модель',
+                              )
+                            : m.t(
+                                'Automatic tracking unavailable',
+                                'Автоматическое отслеживание недоступно',
+                              ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
         const SizedBox(height: 18),
         Text(
           m.t('Contents', 'Оглавление'),

@@ -16,6 +16,7 @@ import 'package:storyleaf/infrastructure/parakeet_recognizer.dart';
 import 'package:storyleaf/infrastructure/store.dart';
 import 'package:storyleaf/presentation/listening_wave.dart';
 import 'package:storyleaf/presentation/reader.dart';
+import 'package:storyleaf/presentation/story_app.dart';
 
 import 'widget_test.dart' show MemoryVoice;
 
@@ -163,6 +164,96 @@ void main() {
       expect(audio.stopped, isTrue);
       expect(model.coverage(book).words.length, 8);
       expect(find.byType(ListeningWave), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(() async {
+        await model.refresh();
+        await store.close();
+      });
+    },
+  );
+  testWidgets(
+    'Book details Read aloud opens saved word and persists final position',
+    (tester) async {
+      final recognizer = _ControlledRecognizer();
+      final audio = _ControlledMic();
+      final store = await tester.runAsync(() async {
+        sqfliteFfiInit();
+        return ReadingStore.open(databaseFactoryFfi, inMemoryDatabasePath);
+      });
+      final model = StoryModel(
+        store: store!,
+        templates: MemoryVoice(),
+        recognizer: recognizer,
+        aligner: const LocalReadingAligner(),
+        enrollment: UnavailableEnrollment(),
+        verifier: UnavailableVerifier(),
+        policy: const LocalTextCompletionPolicy(),
+        audioSourceFactory: () => audio,
+      );
+      const start = 1000;
+      await tester.runAsync(() async {
+        await model.initialize();
+        await model.createProfile('Test', '1234');
+        await model.bookmark(model.books.first, start);
+      });
+      final book = model.books.first;
+      recognizer.words = book.words
+          .skip(start)
+          .take(8)
+          .map((w) => w.text)
+          .toList();
+      tester.view.physicalSize = const Size(1024, 768);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(StoryApp(model));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(book.title).last);
+      await tester.pumpAndSettle();
+      expect(find.text('Read aloud'), findsOneWidget);
+      expect(audio.config, isNull);
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Read aloud'));
+        await _wait(() => model.bookmarks[book.id] == start);
+        // The bookmark write precedes navigation.
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<ReaderScreen>(find.byType(ReaderScreen)).startWord,
+        start,
+      );
+      await tester.runAsync(() async {
+        await _wait(() => model.session?.active == true && !model.readingBusy);
+        audio.emit();
+        await _wait(() => model.session?.provisional.isNotEmpty == true);
+        expect(model.bookmarks[book.id], start);
+        expect(await store.bookmark(model.profile!.id, book.id), start);
+        await model.stopReading();
+        expect(await store.bookmark(model.profile!.id, book.id), start + 8);
+      });
+      await tester.pumpAndSettle();
+      expect(
+        model.coverage(book).words,
+        containsAll(List.generate(8, (i) => start + i)),
+      );
+      await tester.runAsync(() async {
+        await tester.tap(find.byTooltip('Exit reading'));
+        await _wait(() => !model.readingBusy);
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pumpAndSettle();
+      expect(find.byType(BookDetails), findsOneWidget);
+      expect(model.bookmarks[book.id], start + 8);
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Read'));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pumpAndSettle();
+      final reader = tester.widget<ReaderScreen>(find.byType(ReaderScreen));
+      expect(reader.startWord, start + 8);
+      expect(reader.readAloud, isFalse);
+      expect(model.session, isNull);
       await tester.pumpWidget(const SizedBox());
       await tester.runAsync(() async {
         await model.refresh();
