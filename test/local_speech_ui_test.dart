@@ -208,7 +208,10 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(StoryApp(model));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(book.title).last);
+      final title = find.text(book.title).last;
+      await tester.ensureVisible(title);
+      await tester.pumpAndSettle();
+      await tester.tap(title);
       await tester.pumpAndSettle();
       expect(find.text('Read aloud'), findsOneWidget);
       expect(audio.config, isNull);
@@ -223,15 +226,35 @@ void main() {
         tester.widget<ReaderScreen>(find.byType(ReaderScreen)).startWord,
         start,
       );
-      await tester.runAsync(() async {
-        await _wait(() => model.session?.active == true && !model.readingBusy);
-        audio.emit();
-        await _wait(() => model.session?.provisional.isNotEmpty == true);
-        expect(model.bookmarks[book.id], start);
-        expect(await store.bookmark(model.profile!.id, book.id), start);
-        await model.stopReading();
-        expect(await store.bookmark(model.profile!.id, book.id), start + 8);
-      });
+      Future<void> pumpUntil(bool Function() condition) async {
+        for (var i = 0; i < 100 && !condition(); i++) {
+          await tester.pump(const Duration(milliseconds: 20));
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+        }
+        expect(condition(), isTrue);
+      }
+
+      await pumpUntil(
+        () => model.session?.active == true && !model.readingBusy,
+      );
+      final layout = model.readerLayouts[book.id]!;
+      final page = (layout.pageFor(start) ~/ 2) * 2;
+      expect(layout.pages[page + 1].end, greaterThanOrEqualTo(start + 8));
+      audio.emit();
+      await pumpUntil(() => model.session?.provisional.isNotEmpty == true);
+      expect(model.bookmarks[book.id], start);
+      expect(
+        await tester.runAsync(() => store.bookmark(model.profile!.id, book.id)),
+        start,
+      );
+      unawaited(model.stopReading());
+      await pumpUntil(() => model.session == null && !model.readingBusy);
+      expect(
+        await tester.runAsync(() => store.bookmark(model.profile!.id, book.id)),
+        start + 8,
+      );
       await tester.pumpAndSettle();
       expect(
         model.coverage(book).words,
